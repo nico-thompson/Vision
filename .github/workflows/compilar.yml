@@ -1,0 +1,26 @@
+name: Compilar
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUNNER: wine
+      WINEDEBUG: "-all"
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y mingw-w64 nsis wine64 wine xvfb
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add x86_64-pc-windows-gnu
+      - name: Pruebas del motor
+        run: xvfb-run -a cargo test --locked --target x86_64-pc-windows-gnu -p vision-motor --lib
+      - name: Programa
+        run: cargo build --locked --release --target x86_64-pc-windows-gnu -p vision-ventana
+      - name: Instalador
+        run: bash ventana/instalador/arma.sh target/x86_64-pc-windows-gnu/release/vision.exe Vision-instalador.exe voz
+      - uses: actions/upload-artifact@v4
+        with: { name: Vision-instalador, path: Vision-instalador.exe }

@@ -1,0 +1,21 @@
+VISIÓN 0.4.6
+El asistente para tu PC con Windows · The assistant for your Windows PC
+https://github.com/nico-thompson/Vision
+
+ESPAÑOL
+Escribile o hablale como hablás siempre: "¿cómo está mi PC?", "abrí YouTube", "limpiá la PC".
+Arranca en modo simulación: muestra lo que haría y no cambia nada. Se apaga en Ajustes.
+El tutorial se vuelve a ver en Ajustes, Ayuda.
+Para sacarla: Configuración de Windows, Aplicaciones instaladas. Tus datos quedan en %LOCALAPPDATA%\Vision.
+
+ENGLISH
+Type or talk the way you always do: "how is my PC?", "open YouTube", "clean the PC".
+It starts in simulation mode: it shows what it would do and changes nothing. Turn it off in Settings.
+You can see the tutorial again under Settings, Help.
+To remove it: Windows Settings, Installed apps. Your data stays in %LOCALAPPDATA%\Vision.
+
+LICENCIA · LICENCE
+GPL-3.0, sin garantía · with no warranty. Hecho por Nico Thompson.
+Ventana · Window: Slint (https://slint.dev), GPL-3.0. Letra · Typeface: Geist, SIL Open Font License.
+Voz · Speech: sherpa-onnx (Apache 2.0), ONNX Runtime y Silero VAD (MIT), modelos de NVIDIA (CC BY 4.0).
+Textos completos · Full texts: carpeta "voz", LICENCIAS.txt.

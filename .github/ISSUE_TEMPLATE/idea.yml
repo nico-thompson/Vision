@@ -1,0 +1,8 @@
+name: An idea · Una idea
+description: Something you would like Visión to do. Algo que te gustaría que Visión haga.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: "What would it help you with? · ¿En qué te ayudaría?" }
+    validations: { required: true }

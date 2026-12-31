@@ -1,0 +1,15 @@
+name: It did not understand me · No me entendió
+description: A sentence Visión should understand. Una frase que Visión tendría que entender.
+labels: [frase]
+body:
+  - type: input
+    id: frase
+    attributes: { label: "The sentence, exactly as you said it · La frase, tal cual" }
+    validations: { required: true }
+  - type: input
+    id: esperabas
+    attributes: { label: "What should it have done? · ¿Qué tendría que haber hecho?" }
+    validations: { required: true }
+  - type: dropdown
+    id: como
+    attributes: { label: "How? · ¿Cómo?", options: ["Typed · Escrita", "Spoken · Hablada"] }

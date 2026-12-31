@@ -1,0 +1,7 @@
+[package]
+name = "vision-color"
+description = "Las cuentas de color de la grabación. Aparte, para compilarlas rápidas sin agrandar el resto."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true

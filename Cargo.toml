@@ -1,0 +1,27 @@
+[workspace]
+members = ["motor", "color", "ventana"]
+resolver = "2"
+
+[workspace.package]
+version = "0.4.6"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+
+# Chico y rápido: Visión tiene que pesar y consumir lo menos posible.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+# Una cuenta que se pasa de rosca corta la acción en lugar de seguir con un número equivocado.
+overflow-checks = true
+
+# Lo que se hace por cada punto de la pantalla al grabar: acá conviene velocidad, no tamaño.
+[profile.release.package.vision-color]
+opt-level = 3
+overflow-checks = false
+
+[profile.dev]
+opt-level = 1
+debug = 0

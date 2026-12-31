@@ -1,0 +1,1 @@
+attribute vec2 a;varying vec2 q;uniform float esc;void main(){q=a;gl_Position=vec4(a*esc,0.,1.);}

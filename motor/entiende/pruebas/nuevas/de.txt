@@ -1,0 +1,15 @@
+cerrar/discord = mach discord zu | kannst du discord schließen
+abrir/spotify = öffne mal spotify | mach spotify auf
+liberar_ram = gib arbeitsspeicher frei | mach den ram leer
+temperatura = ist mein pc zu heiß?
+disco = wie viel platz habe ich noch auf der festplatte
+grabar = starte die bildschirmaufnahme
+captura = mach einen screenshot
+musica_poner/nena = spiel was von nena | spiel nena
+musica_otra = nächstes lied bitte
+letra/zqxkat = zeig mir den text von diesem lied
+pagina/facebook = geh auf facebook
+saber = wie wird das wetter morgen | wer hat gestern gewonnen
+volumen = mach die musik leiser | dreh die lautstärke auf
+apagar = fahr den computer runter
+cerrar/chrome+abrir/steam = schließ chrome und öffne steam

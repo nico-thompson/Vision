@@ -1,0 +1,1 @@
+varying float v,g;uniform float A,cla;void main(){float d=length(gl_PointCoord-.5)*2.,i=smoothstep(1.,.1,d)*v*(.5+A*.5);vec3 c=g<.5?vec3(1.,.8,.5):vec3(.72,.87,1.);c=mix(c,c*vec3(.35,.42,.55),cla);gl_FragColor=vec4(c*i,i*mix(.5,1.,cla));}

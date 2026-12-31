@@ -1,0 +1,15 @@
+cerrar/discord = fecha o discord pra mim | encerra o discord
+abrir/spotify = abre aí o spotify
+liberar_ram = libera a memória ram | limpa a ram aí
+temperatura = o pc tá quente?
+disco = quanto espaço ainda tenho no hd
+grabar = começa a gravar minha tela
+captura = tira um print da tela
+musica_poner/anitta = toca anitta | coloca uma música da anitta
+musica_otra = próxima música
+letra/zqxkat = me mostra a letra dessa música
+pagina/instagram = entra no instagram
+saber = quanto tá o dólar hoje | quem ganhou o jogo ontem
+volumen = abaixa um pouco o som
+apagar = desliga o computador
+cerrar/chrome+abrir/steam = fecha o chrome e abre o steam

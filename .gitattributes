@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.dll binary
+*.onnx binary
+*.bin binary
+*.bmp binary
+*.ico binary
+ventana/idiomas/*.js linguist-detectable=false

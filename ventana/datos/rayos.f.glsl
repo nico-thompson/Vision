@@ -1,0 +1,1 @@
+varying float t,c,k;uniform float T,A,cla;void main(){vec3 f=c>.5?mix(vec3(1.,.8,.55),vec3(.85,.42,.2),t):mix(vec3(.95,.98,1.),vec3(.45,.65,.92),t);float p=smoothstep(.16,0.,abs(fract(t*.8-T*.32+k)-.5));float i=pow(1.-t,1.35)*(.42+A*.38+p*(.25+A*.8));vec3 o=mix(f,f*vec3(.32,.5,.72),cla);gl_FragColor=vec4(o*i,i*mix(.35,1.,cla));}

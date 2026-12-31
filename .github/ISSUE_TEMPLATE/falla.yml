@@ -1,0 +1,22 @@
+name: Something fails · Algo falla
+description: Tell us what happened. Contanos qué pasó.
+labels: [bug]
+body:
+  - type: textarea
+    id: que
+    attributes: { label: "What did you do, and what happened? · ¿Qué hiciste y qué pasó?", placeholder: "If you asked for something, copy the sentence. Si le pediste algo, copiá la frase." }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: "Visión version · Versión de Visión", description: "Next to the name, top left. Al lado del nombre, arriba a la izquierda." }
+    validations: { required: true }
+  - type: dropdown
+    id: windows
+    attributes: { label: Windows, options: ["Windows 11", "Windows 10"] }
+    validations: { required: true }
+  - type: dropdown
+    id: placa
+    attributes: { label: "Graphics card · Placa de video", options: [NVIDIA, AMD, Intel, "I don't know · No sé"] }
+  - type: textarea
+    id: captura
+    attributes: { label: "Screenshot · Captura", description: "Optional. Check that it shows nothing private. Opcional. Fijate que no muestre nada privado." }

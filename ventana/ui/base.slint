@@ -1,0 +1,149 @@
+import "geist-400.ttf";
+import "geist-600.ttf";
+export struct Boton { t: string, a: string, clase: int, off: bool, ico: string }
+export struct Op { t: string, s: string, a: string, ico: string, on: bool }
+export struct Fila {
+  tipo: int, pos: int, ico: string, icoc: int, img: image, coning: int, letra: string, tono: color,
+  ck: int, cka: string, sw: int, swa: string, a: string,
+  t: string, s: string, s2: string, v: string, v2: string, et: string, etc: int, pct: float, pctc: int, cand: string, que: string,
+  b: [Boton], ops: [Op], sub: bool, off: bool, n: int }
+export struct Caja { x: float, y: float, w: float, h: float, c: color, t: string, v: string, a: string }
+export global C {
+  in-out property <color> bg: #191a1b; in-out property <color> lat: #141516; in-out property <color> sup: #222425; in-out property <color> sup2: #2c2f30; in-out property <color> lin: #35393a;
+  in-out property <color> ink: #f3f4f2; in-out property <color> sua: #b3b8b7; in-out property <color> ok: #8fd6a6; in-out property <color> ojo: #f2c879; in-out property <color> mal: #ff9c8c;
+  in-out property <color> ac: #93cdf3; in-out property <color> aci: #0d1f2b; in-out property <color> act: #93cdf3; in-out property <color> malt: #2b0c07;
+  in-out property <float> letra: 1; in-out property <bool> justa; out property <float> e: justa ? min(letra, 1.12) : letra; in-out property <bool> quieto; in-out property <bool> claro;
+  out property <duration> d: quieto ? 0ms : 160ms; out property <length> px: 1px * e; }
+export global Ac { callback a(string); callback texto(string, string); callback edita(string, string); callback mover(string, length, length); callback tecla(string) -> bool; pure callback tr(int, string) -> string; in-out property <int> l; }
+export global Viv {
+  in property <[Op]> met; in property <string> linea; in property <string> area; in property <[string]> ejes; in property <[Op]> datos; in property <string> t0; in property <string> t1; in property <string> espera;
+  in property <length> corre; out property <float> asp: 3; in property <[Caja]> mapa; in-out property <length> ancho-mapa; in-out property <float> ancho-gra: 560; }
+
+export component Txt inherits Text { color: C.ink; font-size: 15px * C.e; wrap: word-wrap; }
+export component Sua inherits Text { color: C.sua; font-size: 13px * C.e; wrap: word-wrap; }
+export component Icono inherits Path { in property <string> d; in property <length> lado: 18px; commands: d; width: lado; height: lado; viewbox-width: 24; viewbox-height: 24; stroke: C.sua; stroke-width: 1.4px; stroke-line-cap: round; stroke-line-join: round; }
+// Lo que se toca: mouse, teclado y lector de pantalla
+export component Toca inherits FocusScope {
+  in property <string> rotulo; in property <bool> off; in property <length> radio: 8px; in property <bool> anillo: true; in property <bool> marcado; in property <bool> tildable;
+  out property <bool> encima: ta.has-hover && !off; out property <bool> apretado: ta.pressed; callback va();
+  enabled: !off; focus-on-click: false; accessible-role: button; accessible-label: rotulo; accessible-checkable: tildable; accessible-checked: marcado; accessible-enabled: !off; accessible-action-default => { root.va(); }
+  key-pressed(e) => { if (e.text == " " || e.text == Key.Return) { root.va(); return accept; } reject }
+  ta := TouchArea { enabled: !root.off; mouse-cursor: pointer; clicked => { root.va(); } }
+  Rectangle { x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; border-radius: root.radio + 2px; border-width: root.has-focus && anillo ? 2px : 0px; border-color: C.act; } }
+// 0 enlace, 1 común, 2 principal, 3 enlace rojo, 4 rojo
+export component Btn inherits Rectangle {
+  in property <Boton> b; in property <bool> chico; in property <bool> corta; in property <bool> justo; in property <bool> dobla; in property <float> hasta: 9; property <bool> plano: b.clase == 0 || b.clase == 3; callback va(); va => { Ac.a(b.a); }
+  min-height: plano ? 32px * C.e : chico ? 38px * C.e : 42px * C.e; vertical-stretch: 0; horizontal-stretch: 0; border-radius: 9px; opacity: b.off ? 0.45 : 1;
+  background: plano ? transparent : b.clase == 2 ? C.ac : b.clase == 4 ? C.mal : C.sup2;
+  Rectangle { background: t.encima && !plano ? #ffffff14 : transparent; border-radius: 9px; animate background { duration: C.d; } }
+  t := Toca { rotulo: b.t; off: b.off; va => { root.va(); } }
+  HorizontalLayout { padding-left: plano ? 0px : justo ? 9px : chico ? 12px : 17px; padding-right: self.padding-left; spacing: 8px; alignment: center;
+    if b.ico != "" : VerticalLayout { alignment: center; Icono { d: b.ico; stroke: x.color; } }
+    x := Text { text: b.t; overflow: corta ? elide : clip; wrap: dobla ? word-wrap : no-wrap; horizontal-alignment: dobla ? center : left; min-width: corta ? 0px : self.preferred-width; vertical-alignment: center; font-size: justo ? 13px * min(C.e, 1.08) : 15px * min(C.e, hasta); font-weight: b.clase == 2 || b.clase == 4 ? 600 : 500; color: b.clase == 0 ? C.act : b.clase == 3 ? C.mal : b.clase == 2 ? C.aci : b.clase == 4 ? C.malt : C.ink; opacity: plano && t.encima ? 0.8 : 1; } } }
+export component IcoB inherits Rectangle { in property <string> d; in property <string> rotulo; in property <length> lado: 32px; in property <length> ic: 16px; callback va(); width: lado; height: lado; border-radius: 8px; background: t.encima ? C.sup2 : transparent;
+  t := Toca { rotulo: root.rotulo; va => { root.va(); } } Icono { d: root.d; lado: root.ic; stroke: t.encima ? C.ink : C.sua; } }
+export component Llavecita inherits Rectangle { in property <bool> on; in property <string> rotulo; callback va(); width: 44px; height: 26px; border-radius: 13px; background: on ? C.ac : C.lin; border-width: 1px; border-color: on ? C.ac : C.sua.with-alpha(0.45); animate background { duration: C.d; }
+  Rectangle { width: 18px; height: 18px; y: 4px; x: on ? 22px : 4px; border-radius: 9px; background: on ? C.aci : #ffffff; animate x { duration: C.d; easing: ease-out; } }
+  t := Toca { rotulo: root.rotulo; radio: 13px; tildable: true; marcado: on; va => { root.va(); } } }
+export component Tilde inherits Rectangle { in property <int> v; in property <bool> off; in property <string> rotulo; callback va(); width: 20px; height: 20px; border-radius: 5px; opacity: off ? 0.4 : 1; background: v > 0 ? C.ac : transparent; border-width: v > 0 ? 0px : 1.5px; border-color: C.sua;
+  if v == 1 : Icono { d: "M5 13l4 4L19 7"; lado: 15px; stroke: C.aci; stroke-width: 2.2px; } if v == 2 : Rectangle { width: 10px; height: 2.5px; background: C.aci; }
+  t := Toca { rotulo: root.rotulo; radio: 5px; off: root.off; tildable: true; marcado: v == 1; va => { root.va(); } } }
+export component Barrita inherits Rectangle { in property <float> p; in property <color> c: C.act; height: 5px; border-radius: 3px; background: C.lin; clip: true;
+  Rectangle { x: 0; width: parent.width * max(0, min(1, root.p / 100)); background: root.c; border-radius: 3px; animate width { duration: C.quieto ? 0ms : 240ms; easing: ease-out; } } }
+export component Campo inherits Rectangle {
+  in property <string> ph; in property <string> v; in property <string> a; in property <int> n; in property <bool> pelado; in property <length> letra: 16px * C.e; in property <bool> ya; in property <int> max: 500; out property <string> texto: ti.text; out property <bool> foco: ti.has-focus; public function enfoca() { ti.focus(); } public function vacia() { ti.text = ""; } public function manda() { Ac.texto(a, ti.text); }
+  height: 42px * C.e; border-radius: 9px; background: pelado ? transparent : C.sup; border-width: pelado ? 0px : 1px; border-color: ti.has-focus ? C.act : C.lin; horizontal-stretch: 1; min-width: 80px; clip: true;
+  init => { ti.text = v; if (ya) { ti.focus(); } } changed n => { ti.text = v; }
+  ti := TextInput { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; single-line: true; color: C.ink; font-size: letra; selection-background-color: C.ac; selection-foreground-color: C.aci; accessible-role: text-input; accessible-label: ph;
+    edited => { Ac.edita(a, self.text); } accepted => { Ac.texto(a, self.text); if (a == "pide") { self.text = ""; } }
+    key-pressed(e) => { if (e.text == Key.UpArrow || e.text == Key.DownArrow || e.text == Key.Escape) { return Ac.tecla(e.text) ? accept : reject; } reject } }
+  if ti.text == "" : Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: ph; color: C.sua; font-size: letra; overflow: elide; } }
+export component Gira inherits Rectangle { width: 18px; height: 18px; Path { width: 100%; height: 100%; viewbox-width: 24; viewbox-height: 24; commands: "M12 3a9 9 0 0 1 9 9"; stroke: C.act; stroke-width: 2.2px; stroke-line-cap: round;
+    transform-rotation: C.quieto ? 45deg : mod(animation-tick() / 1ms, 900) / 900 * 360deg; } }
+component Avatar inherits Rectangle { in property <Fila> f; in property <length> lado: 20px; width: lado; height: lado;
+  if f.coning == 3 : Rectangle { width: 11px; height: 11px; border-radius: 3px; background: f.tono; }
+  if f.coning == 2 : Image { source: f.img; width: 100%; height: 100%; image-fit: contain; image-rendering: smooth; }
+  if f.coning == 1 : Rectangle { border-radius: 5px; background: f.tono; Text { text: f.letra; color: #14181a; font-weight: 600; font-size: 11px; } } }
+component Etiqueta inherits Rectangle { in property <string> t; in property <int> c; property <color> k: c == 1 ? C.ok : c == 2 ? C.ojo : c == 3 ? C.mal : C.sua; border-radius: 6px; background: k.with-alpha(0.14); height: 24px * C.e; HorizontalLayout { padding-left: 8px; padding-right: 8px; Text { text: t; color: k; font-size: 13px * C.e; font-weight: 500; vertical-alignment: center; } } }
+export component Elige inherits Rectangle { in property <[Op]> ops; in property <string> rotulo; in property <string> v; height: 40px * C.e; border-radius: 9px; background: C.sup2; min-width: 150px; horizontal-stretch: 0;
+  t := Toca { rotulo: root.rotulo + ": " + root.v; va => { p.show(); } }
+  HorizontalLayout { padding-left: 12px; padding-right: 10px; spacing: 8px; Text { text: root.v; color: C.ink; font-size: 15px * C.e; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; min-width: 90px; } VerticalLayout { alignment: center; Icono { d: "M6 9l6 6 6-6"; lado: 14px; } } }
+  p := PopupWindow { x: 0; y: root.height + 4px; width: max(root.width, 190px);
+    Rectangle { background: C.sup2; border-radius: 10px; border-width: 1px; border-color: C.lin; VerticalLayout { padding: 5px; for o in root.ops : Rectangle { height: 36px * C.e; border-radius: 7px; background: ot.encima ? C.lin : transparent; ot := Toca { rotulo: o.t; va => { Ac.a(o.a); p.close(); } } Text { x: 10px; height: 100%; vertical-alignment: center; text: o.t; color: o.on ? C.act : C.ink; font-size: 15px * C.e; font-weight: o.on ? 600 : 400; } } } } } }
+export component Segmento inherits Rectangle { in property <[Op]> ops; border-radius: 10px; background: C.sup; horizontal-stretch: 0; height: 42px * C.e;
+  HorizontalLayout { padding: 3px; spacing: 2px; for o in ops : Rectangle { border-radius: 8px; background: o.on ? C.sup2 : transparent; animate background { duration: C.d; } HorizontalLayout { padding-left: 13px; padding-right: 13px; Text { text: o.t; vertical-alignment: center; color: o.on || st.encima ? C.ink : C.sua; font-size: 15px * C.e; font-weight: 500; } } st := Toca { rotulo: o.t; tildable: true; marcado: o.on; va => { Ac.a(o.a); } } } } }
+
+// Un renglón común: tilde, ícono, textos, valores, etiqueta, botones, llave
+component Renglon inherits Rectangle { in property <Fila> f; in property <bool> chico;
+  background: f.pos > 0 ? C.sup : transparent; border-top-left-radius: f.pos == 1 || f.pos == 4 ? 12px : 0px; border-top-right-radius: self.border-top-left-radius; border-bottom-left-radius: f.pos == 3 || f.pos == 4 ? 12px : 0px; border-bottom-right-radius: self.border-bottom-left-radius;
+  if f.pos == 2 || f.pos == 3 || f.pos == -2 : Rectangle { y: 0; x: f.pos > 0 && !chico ? 16px : 0px; width: parent.width - 2 * self.x; height: 1px; background: C.lin; }
+  if f.a != "" : Toca { rotulo: f.t; radio: 9px; marcado: f.n == 1; va => { Ac.a(f.a); } Rectangle { border-radius: 10px; background: f.n == 1 ? C.sup2 : parent.encima ? C.sup : transparent; } }
+  HorizontalLayout { padding-left: f.sub ? 44px : f.pos > 0 && !chico ? 16px : f.a != "" ? 8px : 0px; padding-right: f.pos > 0 && !chico ? 16px : f.a != "" ? 8px : 0px; padding-top: chico ? 5px : 9px; padding-bottom: self.padding-top; spacing: chico ? 9px : 14px; min-height: chico ? 42px * C.e : 56px * C.e;
+    if f.ck >= 0 : VerticalLayout { alignment: center; Tilde { v: f.ck; off: f.off; rotulo: f.t; va => { Ac.a(f.cka); } } }
+    if f.ico != "" : VerticalLayout { alignment: center; Icono { d: f.ico; stroke: f.icoc == 1 ? C.ok : f.icoc == 2 ? C.ojo : f.icoc == 3 ? C.mal : C.sua; } }
+    if f.coning > 0 : VerticalLayout { alignment: center; Avatar { f: root.f; lado: f.n == 1 || f.a != "" ? 28px : 20px; } }
+    VerticalLayout { alignment: center; horizontal-stretch: 1; spacing: 1px; min-width: chico ? 60px : 120px;
+      if f.t != "" : Txt { text: f.t; font-size: (chico ? 14px : 15px) * C.e; color: f.icoc == 9 ? C.sua : C.ink; }
+      if f.s != "" : Sua { text: f.s; } if f.s2 != "" : Sua { text: f.s2; }
+      if f.pct >= 0 && f.pctc == 7 : VerticalLayout { padding-top: 5px; Barrita { p: f.pct; } } }
+    if f.pct >= 0 && f.pctc != 7 : VerticalLayout { alignment: center; Barrita { width: 84px; p: f.pct; c: f.pctc == 2 ? C.ojo : C.act; } }
+    if f.et != "" && f.tipo != 21 : VerticalLayout { alignment: center; Etiqueta { t: f.et; c: f.etc; } }
+    if f.v2 != "" : Text { text: f.v2; color: C.sua; font-size: 15px * C.e; vertical-alignment: center; }
+    if f.v != "" : Text { text: f.v; color: chico || f.icoc == 8 ? C.sua : C.ink; font-size: (chico ? 14px : 15px) * C.e; vertical-alignment: center; wrap: f.icoc == 9 ? word-wrap : no-wrap; horizontal-alignment: right; horizontal-stretch: f.icoc == 9 ? 1 : 0; min-width: f.icoc == 9 ? 160px : self.preferred-width; }
+    if f.que != "" : VerticalLayout { alignment: center; IcoB { rotulo: Ac.tr(Ac.l, "¿Qué es esto?"); d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 16.5h.6"; va => { Ac.a(f.que); } } }
+    if f.cand != "" : VerticalLayout { alignment: center; IcoB { rotulo: f.cand; d: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"; va => { Ac.a("dice|" + f.cand); } } }
+    for b in f.b : VerticalLayout { alignment: center; Btn { b: b; chico: true; } }
+    if f.tipo == 21 : VerticalLayout { alignment: center; Elige { ops: f.ops; v: f.v2 == "" ? f.et : f.et; rotulo: f.t; } }
+    if f.tipo == 4 : VerticalLayout { alignment: center; Segmento { ops: f.ops; } }
+    if f.tipo == 17 : VerticalLayout { alignment: center; HorizontalLayout { spacing: 9px; for o in f.ops : Rectangle { width: 34px; height: 34px; border-radius: 17px; border-width: o.on ? 2px : 0px; border-color: C.ink; Rectangle { width: 26px; height: 26px; border-radius: 13px; background: o.ico == "celeste" ? #93cdf3 : o.ico == "arena" ? #e9b872 : o.ico == "coral" ? #ff9c86 : o.ico == "lima" ? #cfe470 : #c3b2f0; } Toca { rotulo: o.t; radio: 17px; marcado: o.on; tildable: true; va => { Ac.a(o.a); } } } } }
+    if f.sw >= 0 : VerticalLayout { alignment: center; Llavecita { on: f.sw == 1; rotulo: f.t; va => { Ac.a(f.swa); } } } } }
+component Vivo inherits HorizontalLayout { spacing: 26px;
+  if Viv.met.length == 0 : HorizontalLayout { spacing: 12px; padding: 20px; Gira { } Txt { text: Viv.espera; } }
+  if Viv.met.length > 0 : VerticalLayout { width: C.justa ? 210px : 236px; padding-top: 8px; padding-bottom: 8px; alignment: start; for m in Viv.met : Rectangle { height: 50px * C.e; border-radius: 9px; background: m.on ? C.sup2 : transparent; animate background { duration: C.d; }
+      Text { x: 14px; height: 100%; vertical-alignment: center; text: m.t; color: m.on || mt.encima ? C.ink : C.sua; font-size: 15px * C.e; }
+      HorizontalLayout { alignment: end; padding-right: 14px; spacing: 5px; Text { text: m.s; color: C.ink; font-size: 24px * C.e; font-weight: 600; vertical-alignment: center; } if m.ico != "" : Text { text: m.ico; color: C.sua; font-size: 14px * C.e; vertical-alignment: center; } }
+      mt := Toca { rotulo: m.t + " " + m.s; marcado: m.on; tildable: true; va => { Ac.a(m.a); } } } }
+  if Viv.met.length > 0 : VerticalLayout { horizontal-stretch: 1; padding-top: 16px; padding-bottom: 14px; spacing: 8px;
+    HorizontalLayout { spacing: 8px;
+      gr := Rectangle { height: 200px; horizontal-stretch: 1; clip: true; changed width => { Viv.ancho-gra = self.width / 1px; } init => { Viv.ancho-gra = self.width / 1px; }
+        for i in 3 : Rectangle { y: i * 99.5px; width: 100%; height: 1px; background: C.lin; }
+        Path { x: Viv.corre; width: 100%; height: 100%; viewbox-width: self.width / 1px; viewbox-height: 200; commands: Viv.area; fill: C.act.with-alpha(0.16); }
+        Path { x: Viv.corre; width: 100%; height: 100%; viewbox-width: self.width / 1px; viewbox-height: 200; commands: Viv.linea; stroke: C.act; stroke-width: 2px; } }
+      Rectangle { width: 42px; for e[i] in Viv.ejes : Text { x: 0; y: i == 0 ? 0px : i == 1 ? 91px : 182px; text: e; color: C.sua; font-size: 13px; } } }
+    HorizontalLayout { padding-right: 50px; Sua { text: Viv.t0; horizontal-stretch: 1; } Sua { text: Viv.t1; } }
+    HorizontalLayout { spacing: C.justa ? 18px : 30px; alignment: start; for d[i] in Viv.datos : VerticalLayout { Sua { text: d.t; wrap: no-wrap; } Text { text: d.s; min-width: i == 0 ? 0px : self.preferred-width; overflow: i == 0 ? elide : clip; color: C.ink; font-size: 15px * C.e; font-weight: 500; } } } } }
+export component FilaV inherits VerticalLayout { in property <Fila> f; in property <bool> chico; property <bool> angosto: self.width < 260px * f.b.length * C.e + 200px;
+  if f.tipo == 0 || f.tipo == 21 || f.tipo == 17 || (f.tipo == 4 && f.pos > 0) : Renglon { f: root.f; chico: root.chico; }
+  if f.tipo == 1 : HorizontalLayout { min-height: 34px + 38px * C.e; padding-top: 26px; padding-bottom: 8px; spacing: 14px; Text { text: f.t; color: C.ink; font-size: 16.2px * C.e; font-weight: 600; vertical-alignment: center; } Sua { text: f.s; vertical-alignment: center; horizontal-stretch: 1; } for b in f.b : VerticalLayout { alignment: center; Btn { b: b; chico: true; } } }
+  if f.tipo == 2 : VerticalLayout { padding-top: chico ? 8px : 10px; padding-bottom: chico ? 6px : 2px; Text { text: f.t; color: f.n == 1 ? C.ink : f.n == 2 ? C.mal : C.sua; font-size: (f.off ? 13px : 15px) * C.e; wrap: word-wrap; } }
+  if f.tipo == 3 : HorizontalLayout { padding-bottom: 20px; spacing: 24px; VerticalLayout { horizontal-stretch: 1; spacing: 7px; Text { text: f.t; color: C.ink; font-size: 31px * C.e; font-weight: 600; wrap: word-wrap; } if f.s != "" : Text { text: f.s; color: C.sua; font-size: 15px * C.e; wrap: word-wrap; } } if !angosto && f.ops.length > 0 : VerticalLayout { alignment: end; Segmento { ops: f.ops; } } if !angosto && f.b.length > 0 : HorizontalLayout { spacing: 10px; for b in f.b : VerticalLayout { alignment: end; Btn { b: b; } } } }
+  if f.tipo == 3 && angosto && (f.b.length > 0 || f.ops.length > 0) : HorizontalLayout { padding-bottom: 18px; spacing: 10px; alignment: start; if f.ops.length > 0 : Segmento { ops: f.ops; } for b in f.b : Btn { b: b; } }
+  if f.tipo == 4 && f.pos == 0 : HorizontalLayout { padding-bottom: 14px; spacing: 16px; Segmento { ops: f.ops; } Rectangle { horizontal-stretch: 1; } if f.sw >= 0 : Text { text: f.t; color: C.sua; font-size: 14px * C.e; vertical-alignment: center; } if f.sw >= 0 : VerticalLayout { alignment: center; Llavecita { on: f.sw == 1; rotulo: f.t; va => { Ac.a(f.swa); } } } }
+  if f.tipo == 5 : HorizontalLayout { padding-bottom: chico ? 8px : 12px; padding-top: chico ? 2px : 0px; spacing: 10px; if f.pctc == 1 : Text { text: f.t; width: 190px * C.e; color: C.ink; font-size: 15px * C.e; vertical-alignment: center; } cam := Campo { letra: chico ? 15px * min(C.e, 1.1) : 16px * C.e; max-width: f.pctc == 1 ? 130px * C.e : 10000px; ph: f.s; v: f.v; a: f.a; n: f.n; ya: f.off; } if f.ops.length > 0 && f.et != "" : VerticalLayout { alignment: center; Elige { ops: f.ops; v: f.et; rotulo: f.t; } } if f.ops.length > 0 && f.et == "" : Segmento { ops: f.ops; } for b in f.b : Btn { b: b; va => { cam.manda(); } } if f.pctc == 1 : Rectangle { horizontal-stretch: 1; } }
+  if f.tipo == 6 : HorizontalLayout { padding: chico ? 6px : 18px; padding-left: 4px; spacing: 13px; VerticalLayout { alignment: center; Gira { } } Txt { text: f.t; horizontal-stretch: 1; vertical-alignment: center; } }
+  if f.tipo == 7 : Rectangle { Rectangle { y: 0; height: 1px; background: C.lin; } Rectangle { y: parent.height - 1px; height: 1px; background: C.lin; } Vivo { } }
+  if f.tipo == 8 : HorizontalLayout { spacing: 10px; for o in f.ops : Rectangle { width: (root.width - 30px) / 4; border-radius: 12px; background: o.on ? C.ac : mo.encima ? C.sup2 : C.sup; animate background { duration: C.d; } mo := Toca { rotulo: o.t; radio: 12px; tildable: true; marcado: o.on; va => { Ac.a(o.a); } }
+      VerticalLayout { padding: 16px; spacing: 3px; alignment: start; HorizontalLayout { alignment: start; padding-bottom: 10px; Icono { d: o.ico; stroke: o.on ? C.aci : C.sua; } } Text { text: o.t; color: o.on ? C.aci : C.ink; font-size: 15px * C.e; font-weight: 600; } Text { text: o.s; color: o.on ? C.aci : C.sua; font-size: 14px * C.e; wrap: word-wrap; } } } }
+  if f.tipo == 9 : ma := Rectangle { height: self.width * 0.56; clip: true; border-radius: 12px; changed width => { Viv.ancho-mapa = self.width; } init => { Viv.ancho-mapa = self.width; } for c in Viv.mapa : Rectangle { x: ma.width * c.x / 100; y: ma.height * c.y / 100; width: ma.width * c.w / 100 - 3px; height: ma.height * c.h / 100 - 3px; border-radius: 7px; background: c.c; clip: true; if c.a != "" : mt := Toca { rotulo: c.t + " " + c.v; radio: 7px; anillo: true; va => { Ac.a(c.a); } Rectangle { background: mt.encima ? #ffffff30 : transparent; } } if c.w > 13 && c.h > 14 : VerticalLayout { padding: 10px; alignment: start; Text { text: c.t; color: #14181a; font-size: 14px * C.e; font-weight: 600; overflow: elide; } Text { text: c.v; color: #14181a; font-size: 13px * C.e; } } } }
+  if f.tipo == 11 : Rectangle { background: C.sup; border-radius: 12px; VerticalLayout { padding: 26px; spacing: 16px; Text { text: f.t; color: C.sua; font-size: 15px * C.e; wrap: word-wrap; horizontal-alignment: center; } if f.b.length > 0 : HorizontalLayout { alignment: center; for b in f.b : Btn { b: b; } } } }
+  if f.tipo == 12 : HorizontalLayout { padding-top: 4px; padding-bottom: 12px; spacing: 9px; alignment: start; for b[i] in f.b : HorizontalLayout { spacing: 9px; Btn { b: b; chico: true; } Text { text: "/"; color: C.sua; vertical-alignment: center; } } Text { text: f.t; color: C.ink; font-size: 15px * C.e; font-weight: 600; vertical-alignment: center; } Text { text: f.s; color: C.sua; font-size: 14px * C.e; vertical-alignment: center; } for o in f.ops : Btn { b: { t: o.t, a: o.a, clase: 0, off: false, ico: "" }; chico: true; } }
+  if f.tipo == 13 : VerticalLayout { padding-bottom: 12px; spacing: 7px; HorizontalLayout { Text { text: f.t; color: C.ink; font-size: 15px * C.e; font-weight: 600; horizontal-stretch: 1; } Sua { text: f.s; wrap: no-wrap; } } Rectangle { height: chico ? 20px : 28px; border-radius: 7px; background: C.sup2; clip: true; Rectangle { x: 0; width: parent.width * f.pct / 100; background: f.pct > 90 ? C.ojo : C.act; } } }
+  if f.tipo == 14 : Rectangle { height: f.n * 1px; }
+  if f.tipo == 15 : HorizontalLayout { padding-bottom: 8px; padding-left: f.n == 1 ? 24px : 0px; padding-right: f.n == 1 ? 0px : 24px; alignment: f.n == 1 ? end : start; Rectangle { max-width: 240px; border-radius: 11px; background: f.n == 1 ? C.ac : C.sup2; VerticalLayout { padding: 8px; padding-left: 12px; padding-right: 12px; Text { text: f.t; color: f.n == 1 ? C.aci : C.ink; font-size: 14px * C.e; wrap: word-wrap; } } } }
+  if f.tipo == 16 : VerticalLayout { padding-top: 8px; padding-bottom: 8px; spacing: 6px; if f.t != "" : HorizontalLayout { Sua { text: f.t; horizontal-stretch: 1; } Text { text: f.v; color: C.ink; font-weight: 600; font-size: 14px * C.e; } } Barrita { p: f.pct; } }
+  if f.tipo == 18 : Text { text: f.t; color: C.ink; font-size: 28px * C.e; font-weight: 600; }
+  if f.tipo == 19 && root.width >= 236px * C.e : HorizontalLayout { padding-bottom: 7px; spacing: 8px; for o in f.ops : Rectangle { width: (root.width - 8px) / 2; border-radius: 10px; background: o.on ? C.ac : pt.encima ? C.lin : C.sup2; min-height: 44px * C.e; pt := Toca { rotulo: o.t; radio: 10px; marcado: o.on; tildable: o.on; va => { Ac.a(o.a); } } HorizontalLayout { padding: 5px; padding-left: 10px; padding-right: 6px; spacing: 9px; if o.ico != "" : VerticalLayout { alignment: center; Icono { d: o.ico; lado: 17px; stroke: o.on ? C.aci : C.sua; } } Text { text: o.t; color: o.on ? C.aci : C.ink; font-size: 14px * C.e; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; } } } }
+  if f.tipo == 19 && root.width < 236px * C.e : HorizontalLayout { padding-bottom: 7px; spacing: 7px; for o in f.ops : Rectangle { width: (root.width - 7px) / 2; border-radius: 10px; background: o.on ? C.ac : pq.encima ? C.lin : C.sup2; min-height: 58px * C.e; pq := Toca { rotulo: o.t; radio: 10px; marcado: o.on; tildable: o.on; va => { Ac.a(o.a); } } VerticalLayout { padding: 7px; padding-left: 3px; padding-right: 3px; spacing: 4px; alignment: center; if o.ico != "" : HorizontalLayout { alignment: center; Icono { d: o.ico; lado: 17px; stroke: o.on ? C.aci : C.sua; } } Text { text: o.t; color: o.on ? C.aci : C.ink; font-size: 12.5px * min(C.e, 1.03); horizontal-alignment: center; wrap: word-wrap; } } } }
+  if f.tipo == 22 && !chico : HorizontalLayout { padding-top: 6px; alignment: start; spacing: 8px; for b in f.b : Btn { b: b; } }
+  if f.tipo == 22 && chico : HorizontalLayout { padding-top: 6px; spacing: 8px; for b in f.b : Btn { b: b; chico: true; corta: true; dobla: true; hasta: root.width < 236px * C.e ? 1.05 : 9; max-width: self.preferred-width; } Rectangle { horizontal-stretch: 1; } }
+  if f.tipo == 23 : Rectangle { background: C.sup; border-radius: 14px; VerticalLayout { padding: 18px; padding-left: 20px; padding-right: 20px; spacing: 14px;
+      HorizontalLayout { spacing: 28px;
+        VerticalLayout { horizontal-stretch: 1; alignment: center; spacing: 8px; HorizontalLayout { Text { text: f.t; color: C.sua; font-size: 15px * C.e; vertical-alignment: bottom; horizontal-stretch: 1; } Text { text: f.v; color: C.ink; font-size: 28px * C.e; font-weight: 600; } } Barrita { p: f.pct; } Sua { text: f.s; } }
+        VerticalLayout { alignment: center; spacing: 7px; for b in f.b : Btn { b: b; min-width: 210px; min-height: 48px; } Sua { text: f.s2; horizontal-alignment: center; } } }
+      if f.et != "" : Rectangle { height: 1px; background: C.lin; }
+      if f.et != "" : VerticalLayout { spacing: 5px; if f.v2 != "" : Text { text: f.v2; color: C.ink; font-size: 28px * C.e; font-weight: 600; } Txt { text: f.et; } if f.cand != "" : Sua { text: f.cand; } for o in f.ops : HorizontalLayout { alignment: start; Btn { b: { t: o.t, a: o.a, clase: 0, off: false, ico: "" }; chico: true; } } } } }
+  if f.tipo == 24 : Rectangle { background: f.n == 1 ? C.sup2 : C.sup; border-radius: 14px; VerticalLayout { padding: 20px; spacing: 9px; Text { text: f.t; color: C.ink; font-size: 18px * C.e; font-weight: 600; } Txt { text: f.s; } Sua { text: f.s2; } if f.v != "" : Txt { text: f.v; } HorizontalLayout { padding-top: 4px; alignment: start; spacing: 14px; for b in f.b : Btn { b: b; } } } }
+  // La primera vez: qué es y cómo se usa
+  if f.tipo == 26 : Rectangle { background: C.ac.with-alpha(0.10); border-radius: 14px; border-width: 1px; border-color: C.act.with-alpha(0.38); accessible-role: text; accessible-label: f.t + ". " + f.s; HorizontalLayout { padding: 16px; padding-left: 18px; padding-right: 20px; padding-bottom: 11px; spacing: 15px; VerticalLayout { alignment: start; padding-top: 2px; Icono { d: f.ico; lado: 20px; stroke: C.act; } } VerticalLayout { horizontal-stretch: 1; spacing: 4px; Text { text: f.t; color: C.ink; font-size: 16px * C.e; font-weight: 600; } Txt { text: f.s; color: C.ink; } HorizontalLayout { padding-top: 7px; alignment: start; spacing: 14px; for b in f.b : Btn { b: b; chico: true; } } } } }
+  if f.tipo == 25 : HorizontalLayout { padding-top: chico ? 8px : 12px; padding-bottom: 6px; spacing: 14px; alignment: start; if f.et != "" : Etiqueta { t: f.et; c: f.etc; } if f.s != "" : Sua { text: f.s; vertical-alignment: center; } }
+}

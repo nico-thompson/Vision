@@ -1,0 +1,4 @@
+attribute vec4 a;uniform mat3 R;uniform float cam,F,T,oir,dec,pen,A,dpr,lado,es;varying float v,g;void main(){float r=1.28+a.y*a.y*.95,an=a.x*6.2832+F*(.35+a.z*.65);r=mix(r,1.36+a.z*.06,pen);
+  float fi=fract(a.y-T*(.3+a.z*.25)),fo=fract(a.y+T*(.35+a.z*.3));r=mix(r,.45+fi*1.8,oir);r=mix(r,.7+fo*1.65,dec*step(.35,a.z));float in1=a.w<.5?.38:a.w<1.5?-1.02:1.08;in1+=(a.z-.5)*.5*(1.-pen);
+  vec3 p=vec3(cos(an)*r,0.,sin(an)*r);float c=cos(in1),s=sin(in1);p=vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z);p.yz=vec2(p.y*.94-p.z*.34,p.y*.34+p.z*.94);
+  p=mix(p,p*R,.25);float z=1./(1.-p.z*.13);v=(.35+.65*fract(a.x*7.+a.z*3.))*mix(1.,smoothstep(.0,.25,fi),oir)*mix(1.,1.-fo,dec*step(.35,a.z))*es;g=a.w;gl_Position=vec4(p.xy*z/cam*es,0.,1.);if(p.z*lado<0.)gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=(1.3+a.z*2.2+A*1.1)*z*z*dpr;}

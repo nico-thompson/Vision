@@ -1,0 +1,15 @@
+cerrar/discord = chiudimi discord | puoi chiudere discord
+abrir/spotify = aprimi spotify per favore
+liberar_ram = libera un po' di memoria | svuota la ram
+temperatura = il pc è troppo caldo?
+disco = quanto spazio mi resta sul disco
+grabar = avvia la registrazione dello schermo
+captura = fammi uno screenshot
+musica_poner/maneskin = fammi sentire i maneskin
+musica_otra = canzone successiva
+letra/zqxkat = fammi vedere il testo di questa canzone
+pagina/facebook = portami su facebook
+saber = che tempo fa a roma | chi ha vinto la partita ieri
+volumen = abbassa un po' il volume
+apagar = spegni il computer
+cerrar/chrome+abrir/steam = chiudi chrome e apri steam

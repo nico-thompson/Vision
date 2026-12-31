@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security · Seguridad
+    url: https://github.com/nico-thompson/Vision/security/advisories/new
+    about: Private report. Reporte privado.

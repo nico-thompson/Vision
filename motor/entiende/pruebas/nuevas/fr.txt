@@ -1,0 +1,15 @@
+cerrar/discord = ferme-moi discord | tu peux fermer discord
+abrir/spotify = lance spotify s'il te plaît
+liberar_ram = libère un peu de mémoire | vide la ram
+temperatura = mon pc chauffe trop ?
+disco = combien d'espace il me reste sur le disque
+grabar = commence l'enregistrement de l'écran
+captura = fais une capture d'écran
+musica_poner/angele = mets angèle | joue une chanson d'angèle
+musica_otra = chanson suivante
+letra/zqxkat = affiche les paroles de cette chanson
+pagina/facebook = va sur facebook
+saber = quel temps fait-il à paris | qui a gagné le match hier soir
+volumen = baisse le volume | monte un peu le son
+apagar = éteins l'ordinateur
+cerrar/chrome+abrir/steam = ferme chrome et ouvre steam

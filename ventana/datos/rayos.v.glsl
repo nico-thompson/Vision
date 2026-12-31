@@ -1,0 +1,1 @@
+attribute vec4 a;attribute float b;uniform mat3 R;uniform float cam,es,A;varying float t,c,k;void main(){t=a.z;c=a.w;k=b;vec3 p=vec3(a.xy*mix(1.,mix(.72,1.12,A),a.z),0.)*R;gl_Position=vec4(p.xy*es/cam*(1.+p.z*.12),0.,1.);}
