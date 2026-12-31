@@ -12,13 +12,13 @@ const SITIOS: &[(&str, &[&str], &str)] = &[
     ("Facebook", &["facebook", "face", "fb", "feis", "feisbuk"], "www.facebook.com"),
     ("Instagram", &["instagram", "insta", "ig"], "www.instagram.com"),
     ("WhatsApp Web", &["whatsapp", "whatsapp web", "wasap", "whats app", "wpp", "wsp", "guasap", "wassap", "watsap", "wapp"], "web.whatsapp.com"),
-    ("YouTube", &["youtube", "you tube", "yt"], "www.youtube.com"),
+    ("YouTube", &["youtube", "you tube", "yt", "ytb", "yutub", "yutube", "youtub", "yotube", "youtuve", "utube"], "www.youtube.com"),
     ("Gmail", &["gmail", "google mail"], "mail.google.com"),
     ("Outlook", &["outlook", "hotmail"], "outlook.live.com"),
     ("Google", &["google", "gugle"], "www.google.com"),
     ("Google Imágenes", &["google imagenes", "imagenes de google", "google images", "google bilder", "google immagini"], "www.google.com/imghp"),
     ("Google Drive", &["google drive", "drive"], "drive.google.com"),
-    ("Google Maps", &["google maps", "maps"], "www.google.com/maps"),
+    ("Google Maps", &["google maps", "maps", "mapa de google", "mapas de google", "gmaps", "google maps web"], "www.google.com/maps"),
     ("Google Fotos", &["google fotos", "google photos"], "photos.google.com"),
     ("Google Calendar", &["google calendar"], "calendar.google.com"),
     ("Google Docs", &["google docs"], "docs.google.com"),
@@ -99,7 +99,7 @@ const ADENTRO: &[(&str, &str)] = &[
     ("Wikipedia", "https://www.wikipedia.org/search-redirect.php?go=Go&search="), ("GitHub", "https://github.com/search?q="), ("Google Maps", "https://www.google.com/maps/search/?api=1&query="), ("Google Imágenes", "https://www.google.com/search?tbm=isch&q="),
     ("Google Drive", "https://drive.google.com/drive/search?q="), ("Gmail", "https://mail.google.com/mail/#search/"), ("Google", "https://www.google.com/search?q="),
 ];
-/// Con plata de por medio no se abre sola la primera que salga: podría ser una copia trucha.
+/// Con plata de por medio se avisa que mire la dirección: podría ser una copia trucha.
 const PLATA: &[&str] = &["banco", "bank", "banking", "homebanking", "banque", "banca", "billetera", "wallet", "sparkasse", "tarjeta", "cripto", "binance"];
 /// Lo que está en la PC y no en internet.
 const DE_LA_PC: &[&str] = &["ARCHIVOS", "DOCUMENTOS", "FOTOS", "DISCO", "PAPELERA", "PROGRAMAS", "NAVEGADOR", "PC", "WINDOWS", "BORRAR", "CERRAR", "GRABAR"];
@@ -154,18 +154,16 @@ fn dominio(url: &str) -> &str {
     let d = url.trim_start_matches("https://").split(['/', '?']).next().unwrap_or("");
     d.strip_prefix("www.").unwrap_or(d)
 }
-/// La primera página que encuentre: el navegador va derecho a ella (el "!ducky" de DuckDuckGo).
-/// Si es algo de plata, los resultados, y elige la persona.
+/// Una página que no se conoce: los resultados de Google, y elige la persona. No se entra sola a la primera: Google
+/// frena ese salto con un aviso, y los otros buscadores llevan a páginas que no son. Con plata de por medio, además se avisa.
 pub fn primera(que: &str) -> Option<(Pagina, bool)> {
     let que: String = que.trim().chars().filter(|c| !c.is_control()).take(200).collect();
     let p = plano(&que);
     if p.is_empty() {
         return None;
     }
-    // Un "!" escrito por la persona sería otra orden para el buscador.
-    let q = codificar(&que.replace(['!', '\\'], " "));
     let plata = p.split(' ').any(|x| PLATA.contains(&x));
-    let url = if plata { format!("https://www.google.com/search?q={q}") } else { format!("https://duckduckgo.com/?q=%21ducky%20{q}") };
+    let url = format!("https://www.google.com/search?q={}", codificar(&que));
     Some((Pagina { nombre: que, url, segura: true }, plata))
 }
 /// "Entrá a X" con un X que no se conoce. Nada que parezca un archivo o algo de la PC.
@@ -306,7 +304,7 @@ fn adentro_en(texto: &str, pais: &str) -> Option<Pagina> {
     if plano(&que).is_empty() || matches!(sitio.nombre.as_str(), "YouTube" | "Spotify") {
         return None; // esos dos son de youtube.rs
     }
-    let url = if busca { buscar_en(&sitio, &que, pais) } else { format!("https://duckduckgo.com/?q=%21ducky%20{}", codificar(&format!("{} site:{}", que.replace(['!', '\\'], " "), dominio(&sitio.url)))) };
+    let url = if busca { buscar_en(&sitio, &que, pais) } else { format!("https://www.google.com/search?q={}", codificar(&format!("{que} site:{}", dominio(&sitio.url)))) };
     Some(Pagina { nombre: format!("{}: {que}", sitio.nombre), url, segura: true })
 }
 
@@ -340,7 +338,7 @@ mod pruebas {
             ("buscá zapatillas rojas en mercado libre", "https://listado.mercadolibre.com.ar/zapatillas-rojas"), ("buscá en mercado libre zapatillas rojas porfa", "https://listado.mercadolibre.com.ar/zapatillas-rojas"),
             ("buscá gatos en reddit", "https://www.reddit.com/search/?q=gatos"), ("search cats on amazon", "https://www.amazon.com/s?k=cats"), ("procura gatos no tiktok", "https://www.tiktok.com/search?q=gatos"),
             ("cherche chats sur pinterest", "https://www.pinterest.com/search/pins/?q=chats"), ("cerca gatti su wikipedia", "https://www.wikipedia.org/search-redirect.php?go=Go&search=gatti"), ("such Katzen auf ebay", "https://www.ebay.com/sch/i.html?_nkw=Katzen"),
-            ("cómo llego a Luján?", "https://www.google.com/maps/dir/?api=1&destination=Luj%C3%A1n"), ("abrí el perfil de messi en instagram", "https://duckduckgo.com/?q=%21ducky%20el%20perfil%20de%20messi%20site%3Ainstagram%2Ecom"),
+            ("cómo llego a Luján?", "https://www.google.com/maps/dir/?api=1&destination=Luj%C3%A1n"), ("abrí el perfil de messi en instagram", "https://www.google.com/search?q=el%20perfil%20de%20messi%20site%3Ainstagram%2Ecom"),
             ("buscá remeras en canva", "https://www.google.com/search?q=remeras%20site%3Acanva%2Ecom"), ("buscá dólar en clarin.com", "https://www.google.com/search?q=d%C3%B3lar%20site%3Aclarin%2Ecom"),
         ] {
             assert_eq!(adentro_en(x, "AR").map(|p| p.url).as_deref(), Some(url), "{x}");
@@ -352,7 +350,7 @@ mod pruebas {
     #[test]
     fn cualquier_otra_pagina() {
         assert_eq!(desconocida("entrá a la página de la AFA porfa").as_deref(), Some("la AFA"));
-        assert_eq!(primera("la AFA !g \\x").unwrap().0.url, "https://duckduckgo.com/?q=%21ducky%20la%20AFA%20%20g%20%20x");
+        assert_eq!(primera("la AFA !g \\x").unwrap().0.url, "https://www.google.com/search?q=la%20AFA%20%21g%20%5Cx");
         assert!(primera("banco nación").is_some_and(|p| p.1 && p.0.url.starts_with("https://www.google.com/search?q=")));
         assert!(primera(" !! ").is_none());
         for x in ["abrí factura.exe", "abrí c:\\cosa", "vamos a dormir", "cerrá todo", "abrí"] {

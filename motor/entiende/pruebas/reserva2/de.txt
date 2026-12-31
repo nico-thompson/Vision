@@ -1,0 +1,8 @@
+musica_poner/rammstein = mach rammstein an | spiel mal was von rammstein
+abrir/discord = starte discord | mach discord auf
+cerrar/discord = schließ discord | beende discord
+volumen = mach mal leiser
+limpiar = mach speicherplatz frei
+web/pizza rezept = google mal pizza rezept
+saber = regnet es morgen?
+lenta = warum ruckelt mein rechner

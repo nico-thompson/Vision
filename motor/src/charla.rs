@@ -522,8 +522,15 @@ impl Hilo {
         }
         self.pedidos(m, texto)
     }
-    /// Un mensaje puede traer varios pedidos. Solo se parte si se entiende cada pedazo.
+    /// Un mensaje puede traer varios pedidos. Si así como está no se entiende, se prueba con las abreviaturas enteras
+    /// ("q" es "que") y sin las palabras que solo adornan ("pará un toque la música").
     fn pedidos(&mut self, m: &Arc<Motor>, texto: &str) -> Vec<Pedido> {
+        let v = self.pedidos_tal_cual(m, texto);
+        if !v.is_empty() { return v }
+        entender::sin_adornos(texto).into_iter().map(|t| self.pedidos_tal_cual(m, &t)).find(|v| !v.is_empty()).unwrap_or_default()
+    }
+    /// Solo se parte si se entiende cada pedazo.
+    fn pedidos_tal_cual(&mut self, m: &Arc<Motor>, texto: &str) -> Vec<Pedido> {
         if let Some(p) = self.con_apodo(m, texto) {
             return vec![p];
         }
@@ -532,6 +539,18 @@ impl Hilo {
         if (2..=4).contains(&partes.len()) && partes.iter().any(|t| self.con_apodo(m, t).is_some()) {
             let v: Vec<Pedido> = partes.iter().filter_map(|t| self.leer(m, t)).collect();
             if v.len() == partes.len() { return v }
+        }
+        let entera = entender::sin_q(texto);
+        let corregido = youtube::sin_abreviar(&entera);
+        let texto = corregido.as_ref();
+        // "Poneme X en YouTube": dice qué y dónde, no hay nada que adivinar.
+        let otro = self.molde(m, texto, true).is_some_and(|p| !matches!(p.id.as_str(), "abrir" | "jugar" | "musica_poner" | "buscar"));
+        if !otro && entender::partir(texto).len() < 2 {
+            let pelado = moldes::sin_vueltas(texto);
+            let tema = [Some(texto), pelado.as_deref()].into_iter().flatten().filter_map(youtube::tema).find(|t| t.donde == Some("YouTube") && !t.solo_buscar);
+            if let Some(t) = tema {
+                return vec![Pedido { texto: format!("play {} en youtube", t.que), ..Pedido::de("musica_poner", &t.que) }];
+            }
         }
         if let Some(q) = contexto::primer_resultado(texto) {
             let letra = contexto::letra(&q);
@@ -549,7 +568,7 @@ impl Hilo {
             return vec![p];
         }
         if let Some(p) = self.molde(m, texto, true) {
-            return vec![p];
+            return vec![self.quizas_musica(m, texto, p)];
         }
         // "Sacá una captura y anotá X": lo que sigue lleva texto libre, así que se separa por el primer pedido.
         for (i, _) in texto.match_indices([' ', ',']) {
@@ -669,6 +688,10 @@ impl Hilo {
         // Un nombre, y no una pregunta ni una oración: "¿qué es Discord?", "esto es Word".
         let vale = p.len() <= 5 && p.iter().any(|x| !x.es.iter().any(|c| matches!(c.0, "RELLENO" | "SI" | "NO" | "ESO" | "VISION")));
         if !vale || p.iter().any(|x| x.es.iter().any(|c| matches!(c.0, "QUE_ES" | "QUIEN" | "PORQUE" | "MI_NOMBRE" | "LLAMAME") && c.1 == 1.0)) {
+            return None;
+        }
+        // En portugués e italiano "e" también es "y": "fecha o Chrome e abre o Steam" son dos pedidos.
+        if !d.firme && (Self::es_orden(&d.como) || paginas::entra(d.como.split_whitespace().next().unwrap_or(""))) {
             return None;
         }
         // "El problema es Chrome" no le pone nombre a nada: tiene que haber una palabra que no se conozca.
@@ -852,11 +875,14 @@ impl Hilo {
                 "web" | "saber" if contexto::letra(texto).is_some() => contexto::letra(texto).map(|q| Pedido::de("letra", &q)),
                 "letra" => Some(Pedido::de("letra", &q)),
                 // "Apagá Discord" es cerrarlo; "apagá la luz" no es un programa.
+                // "Necesito el Word", "dame la calculadora": abrirlo, solo si está en la PC.
+                "abrir_si_esta" => self.hay_uno(m, sin_articulo(&q)).then(|| entender::sabido(texto, "abrir", sin_articulo(&q))),
                 "cerrar_si_esta" if !self.hay_uno(m, &q) && !entender::palabras(&q).iter().any(|p| p.es.is_empty()) => None,
                 "cerrar_si_esta" if q.split_whitespace().count() > 2 && !self.hay_uno(m, &q) => Some(Pedido { texto: texto.into(), ..Pedido::de("ajeno", "") }),
                 "cerrar_si_esta" => Some(entender::sabido(texto, "cerrar", &q)),
                 // "Poné Stromae en YouTube": dónde no es parte del nombre.
                 // "Let's play some Minecraft": si es un juego o un programa que está, no es un tema.
+                "musica_poner" if self.hay_uno(m, sin_articulo(&q)) && !entender::palabras(texto).iter().any(|x| x.es.iter().any(|c| c.0 == "JUGAR")) => Some(Pedido { texto: texto.into(), ..Pedido::de(if self.juegos(m).iter().any(|x| parecido(sin_articulo(&q), &x.0) >= 0.97) { "jugar" } else { "abrir" }, sin_articulo(&q)) }),
                 "musica_poner" if self.hay_uno(m, q.trim_start_matches("some ")) => Some(Pedido { texto: texto.into(), ..Pedido::de("jugar", q.trim_start_matches("some ")) }),
                 "musica_poner" => Some(Pedido { texto: texto.into(), ..Pedido::de(&id, &youtube::tema(&format!("play {q}")).filter(|t| t.donde.is_some()).map_or(q, |t| t.que)) }),
                 // "¿Qué es la capital de Francia?" no es un programa.
@@ -869,13 +895,24 @@ impl Hilo {
         if let Some(p) = self.con_apodo(m, texto) {
             return Some(p);
         }
-        if let Some(id) = m.aprendida(texto) {
+        if let Some(id) = m.aprendida(texto).or_else(|| m.aprendida(&moldes::sin_vueltas(texto)?)) {
             return Some(Pedido { puntos: 50.0, ..Pedido::de(&id, "") });
         }
-        self.molde(m, texto, false).or_else(|| self.lectura(m, texto))
+        // "Otra cosa, poné Duki": lo de adelante no es parte del nombre.
+        let pelado = moldes::sin_vueltas(texto).and_then(|t| self.lectura(m, &t)).filter(|p| p.id == "musica_poner" || CON_NOMBRE.contains(&p.id.as_str()));
+        self.molde(m, texto, false).map(|p| self.quizas_musica(m, texto, p)).or(pelado).or_else(|| self.lectura(m, texto))
             // Sin "che, ¿me podrías...?" quizás se entienda.
             .or_else(|| moldes::sin_vueltas(texto).and_then(|t| self.lectura(m, &t)))
             .or_else(|| moldes::pregunta(texto).filter(|q| paginas::de_internet(q) && Self::cual(&entender::palabras(q), 9).is_none()).map(|q| entender::sabido(texto, "saber", &q)))
+    }
+    /// "Coloca Anitta" también es "abrí Anitta": si no hay nada en la PC ni una página que se llame así, es un tema.
+    fn quizas_musica(&self, m: &Arc<Motor>, texto: &str, p: Pedido) -> Pedido {
+        let hay = |n: &str| parecido(&p.nombre, n) >= SE_PARECE;
+        if p.id != "abrir" || p.nombre.is_empty() || paginas::de(&p.nombre).is_some() || entender::palabras(&p.nombre).iter().all(|x| x.es.iter().any(|c| c.1 == 1.0)) || m.menu_inicio().iter().any(|x| hay(&x.0)) || self.juegos(m).iter().any(|x| hay(&x.0)) { return p }
+        match youtube::tema(texto) {
+            Some(t) if !t.solo_buscar => Pedido { texto: texto.into(), ..Pedido::de("musica_poner", &t.que) },
+            _ => p,
+        }
     }
     fn lectura(&self, m: &Arc<Motor>, texto: &str) -> Option<Pedido> {
         if let Some(p) = self.pagina(m, texto) {
@@ -888,7 +925,12 @@ impl Hilo {
         }
         // "reproducí Tusa" trae un nombre; "reproducí la música", no.
         let nombra = |t: &str| entender::palabras(t).iter().any(|x| x.es.is_empty());
-        let primera = entender::lecturas(texto).into_iter().find(|x| x.puntos >= MINIMO);
+        let mut primera = entender::lecturas(texto).into_iter().find(|x| x.puntos >= MINIMO);
+        // "¿Cuántos kilómetros hay a Mar del Plata?": "plata" no es "placa". Una pregunta con algo que no se conoce, y que
+        // solo se entiende adivinando palabras, es para buscar.
+        if primera.as_ref().is_some_and(|x| x.nombre.is_empty() && x.conceptos.iter().any(|c| INFORMES.contains(&x.id.as_str()) && !seguro(texto, c))) && nombra(texto) && moldes::pregunta(texto).is_some_and(|q| paginas::de_internet(&q)) {
+            primera = None;
+        }
         // "poné Idiota de Morat": si no es nada de la PC ni un programa o juego que se llame así, es un tema.
         if let Some(t) = tema.as_ref().filter(|q| primera.as_ref().is_none_or(|x| matches!(x.id.as_str(), "abrir" | "jugar") || (matches!(x.id.as_str(), "musica_sigue" | "juegos") && nombra(&q.que)))) {
             let hay = |n: &str| parecido(&t.que, n) >= SE_PARECE || primera.as_ref().is_some_and(|x| parecido(&x.nombre, n) >= SE_PARECE);
@@ -1982,6 +2024,8 @@ impl Hilo {
 /// Lo que se pidió, sin el porqué.
 fn sin_motivo(t: &str) -> Option<&str> {
     const MOTIVO: &[&str] = &[
+        "que no lo", "que no la", "que no los", "que me están", "que me estan", "que me esperan", "que me llaman", "que me llamaron", "que me mata", "que me matan", "que me duele", "que me duelen", "que me hace mal", "que me encandila", "que me cansa", "que me cansó", "que me aturde", "que me aburre", "que me hartó", "que no escucho", "que no se escucha", "que no veo", "que hay gente", "que hay mucho", "que llega", "que viene", "que es tarde", "que están", "que estan", "que se traba", "que se me", "que son las",
+        "que travou", "que tá", "que tá travando", "que está travando", "que não uso", "que tão me", "que estão me", "qui bug", "qui a planté", "qui rame", "che si è bloccato", "che si blocca", "it's frozen", "it's too", "my friends are",
         "que no lo uso", "que no la uso", "que no los uso", "que ya no", "que tengo que", "que voy a", "que vamos a", "que quiero", "que necesito", "que me voy", "que estoy por", "que no me deja", "que está", "que me molesta", "que molesta", "que me consume", "que me come", "que anda mal", "que se colg", "que se tild", "que esta muy", "porque", "así puedo", "asi puedo", "para poder", "así ",
         "because", "cause i", "so i can", "so that", "since i", "i need to", "i don't use it", "pra eu", "para eu", "que eu preciso", "que eu vou", "que preciso", "que vou", "parce que", "car je", "pour que je", "pour pouvoir", "j'en ai", "perché", "perche", "così posso", "cosi posso", "che devo", "che non lo uso", "che voglio", "weil", "damit ich", "denn ich", "ich muss",
     ];
@@ -2011,6 +2055,12 @@ pub(crate) fn sin_articulo(t: &str) -> &str {
     const ARTICULOS: &[&str] = &["el", "la", "los", "las", "the", "o", "a", "os", "as", "le", "les", "il", "lo", "gli", "i", "der", "die", "das", "den", "al"];
     t.split_once(' ').filter(|x| ARTICULOS.contains(&buscar::plano(x.0).as_str()) && !x.1.trim().is_empty()).map_or(t, |x| x.1.trim())
 }
+/// Los que contestan un dato de la PC.
+const INFORMES: &[&str] = &["cpu", "ram", "gpu", "temperatura", "disco", "red", "hora", "fecha", "quien", "ficha", "juegos", "musica_que", "musica_antes", "salud_discos"];
+/// ¿Ese concepto está dicho con sus letras, y no parecido?
+fn seguro(texto: &str, concepto: &str) -> bool {
+    entender::palabras(texto).iter().any(|p| p.es.iter().any(|c| c.0 == concepto && c.1 == 1.0))
+}
 fn memoria_tipo(t: &str) -> &'static str {
     crate::memoria::COSAS.iter().find(|x| **x == t).copied().unwrap_or("programa")
 }
@@ -2035,7 +2085,7 @@ fn partir_frase(t: &str) -> Option<(String, String)> {
 }
 /// Lo que es solo trato: no cambia de tema ni necesita respuesta si viene con un pedido.
 /// Los pedidos que solo salen de los moldes.
-pub const PROPIOS: &[&str] = &["no_hacer", "ajeno", "cerrar_si_esta", "instalar", "chiste", "aburrido", "carino", "mal_momento", "letra", "contexto", "pagina", "quiero_ver_pagina",
+pub const PROPIOS: &[&str] = &["no_hacer", "ajeno", "cerrar_si_esta", "abrir_si_esta", "instalar", "chiste", "aburrido", "carino", "mal_momento", "letra", "contexto", "pagina", "quiero_ver_pagina",
     "win_bluetooth", "win_brillo", "win_wifi", "win_fondo", "win_oscuro", "win_pantalla", "win_impresora", "win_notificaciones", "win_mouse", "win_teclado", "win_energia",
     "win_actualizar", "win_predeterminadas", "win_hora", "win_sonido", "win_camara", "win_cuentas"];
 const CORTESIA: &[&str] = &["hola", "como_estas", "gracias", "bien", "chau", "queja", "insulto"];

@@ -2,10 +2,10 @@
 use crate::paginas::{Frase, ENTRAR, RELLENO};
 
 const PONER: &[&str] = &[
-    "pone", "poneme", "pon", "ponme", "poner", "reproduci", "reproducir", "reproduce", "reproducime", "toca", "tocame", "quiero escuchar", "quiero oir", "hace sonar", "dale play a",
+    "pone", "poneme", "pones", "suene", "que suene", "que suenen", "pongas", "ponga", "me pongas", "que me pongas", "que pongas", "reproduzcas", "mandale", "pon", "ponme", "poner", "reproduci", "reproducir", "reproduce", "reproducime", "toca", "tocame", "quiero escuchar", "quiero oir", "hace sonar", "dale play a",
     "play", "play me", "put on", "listen to", "i want to listen to", "i want to hear",
     "tocar", "coloca", "coloque", "bota", "bote", "poe", "reproduz", "reproduza", "quero ouvir", "quero escutar",
-    "mets", "mets moi", "met", "joue", "joue moi", "lance", "je veux ecouter", "metti", "mettimi", "suona", "riproduci", "voglio ascoltare",
+    "mets", "mets moi", "mettre", "me mettre", "jouer", "passer", "met", "joue", "joue moi", "lance", "je veux ecouter", "metti", "mettimi", "suona", "riproduci", "voglio ascoltare",
     "spiel", "spiele", "spiel mir", "spiel ab", "spiele ab",
 ];
 const BUSCAR: &[&str] = &["busca", "buscame", "buscar", "search", "search for", "find", "look up", "look for", "procura", "procure", "pesquisa", "pesquise", "cherche", "cherche moi", "cerca", "cercami", "such", "suche"];
@@ -17,7 +17,7 @@ const DE_MAS: &[&str] = &[
 ];
 const YOUTUBE: &[&str] = &["en youtube", "en el youtube", "de youtube", "por youtube", "on youtube", "in youtube", "no youtube", "do youtube", "sur youtube", "su youtube", "auf youtube", "bei youtube", "en you tube"];
 const SPOTIFY: &[&str] = &["en spotify", "on spotify", "no spotify", "sur spotify", "su spotify", "auf spotify", "bei spotify"];
-const FINAL: &[&str] = &["por favor", "porfa", "please", "s il te plait", "per favore", "bitte", "ab", "ahora", "now"];
+const FINAL: &[&str] = &["por favor", "porfa", "please", "s il te plait", "per favore", "bitte", "ab", "ahora", "now", "a todo lo que da", "a todo volumen", "al palo", "bien fuerte", "ahi", "de fondo", "gracias", "ai", "dale", "ya", "un rato", "un ratito", "mientras tanto", "pra tocar", "pra ouvir", "para ouvir", "pra mim"];
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Tema {
@@ -29,7 +29,8 @@ pub struct Tema {
 }
 /// "Poné X", "buscá X en YouTube". Es solo una lectura posible: si no dice dónde, la charla prueba antes con lo suyo.
 pub fn tema(texto: &str) -> Option<Tema> {
-    let mut f = Frase::de(texto)?;
+    let texto = sin_abreviar(texto);
+    let mut f = Frase::de(&texto)?;
     let (mut donde, mut verbo, mut abrir) = (None, None, false);
     while f.saca(RELLENO) {}
     if f.saca(PONER) { verbo = Some(false) } else if f.saca(BUSCAR) { verbo = Some(true) }
@@ -49,12 +50,31 @@ pub fn tema(texto: &str) -> Option<Tema> {
     (!crate::buscar::plano(&que).is_empty() && (donde.is_some() || !(solo_buscar || abrir))).then_some(Tema { que, donde, solo_buscar })
 }
 
+/// "En yt", "en yutub": YouTube escrito como sale. Solo después de "en": suelto podría ser otra cosa, o un nombre propio.
+pub fn sin_abreviar(texto: &str) -> std::borrow::Cow<'_, str> {
+    const ASI: &[&str] = &["yt", "ytb", "ytube", "yutub", "yutube", "yutu", "youtub", "yotube", "youtuve", "youtobe", "utube", "yuotube", "yotub", "yuutub"];
+    const EN: &[&str] = &["en", "el", "de", "por", "on", "in", "no", "do", "sur", "su", "auf", "bei"];
+    let (mut v, mut antes, mut hubo) = (vec![], String::new(), false);
+    for p in texto.split(' ') {
+        let llana = crate::buscar::plano(p);
+        if ASI.contains(&llana.as_str()) && EN.contains(&antes.as_str()) {
+            hubo = true;
+            v.push(format!("youtube{}", &p[p.trim_end_matches(|c: char| !c.is_alphanumeric()).len()..]));
+        } else {
+            v.push(p.into());
+        }
+        antes = llana;
+    }
+    if hubo { v.join(" ").into() } else { texto.into() }
+}
+
 pub fn direccion_busqueda(que: &str) -> String {
     format!("https://www.youtube.com/results?search_query={}", crate::musica::codificar(que))
 }
-/// El primer video que aparezca. Lo abre el navegador de la persona: Visión no lee ninguna página.
+/// El primer video según Google ("Voy a tener suerte"). Hacia YouTube salta solo; si no encuentra nada, quedan los
+/// resultados. Lo abre el navegador de la persona: Visión no lee ninguna página.
 pub fn direccion_primero(que: &str) -> String {
-    format!("https://duckduckgo.com/?q=%21ducky%20{}", crate::musica::codificar(&format!("{} site:youtube.com/watch", que.replace(['!', '\\'], " "))))
+    format!("https://www.google.com/search?q={}&btnI=1", crate::musica::codificar(&format!("{que} site:youtube.com/watch")))
 }
 
 #[cfg(test)]
@@ -77,7 +97,15 @@ mod pruebas {
     }
     #[test]
     fn va_al_primer_video() {
-        assert_eq!(direccion_primero("idiota de morat"), "https://duckduckgo.com/?q=%21ducky%20idiota%20de%20morat%20site%3Ayoutube%2Ecom%2Fwatch");
-        assert!(!direccion_primero("!g x \\y").contains("%21g"));
+        assert_eq!(direccion_primero("idiota de morat"), "https://www.google.com/search?q=idiota%20de%20morat%20site%3Ayoutube%2Ecom%2Fwatch&btnI=1");
+        assert!(!direccion_primero("a&btnI=0#b").contains("a&"));
+    }
+    #[test]
+    fn yt_es_youtube() {
+        for (x, y) in [("poneme maria becerra en yt", "poneme maria becerra en youtube"), ("buscá en Yutub gatos", "buscá en youtube gatos"), ("play Tusa on YT, please", "play Tusa on youtube, please"), ("cuando diga yt abrí Steam", "cuando diga yt abrí Steam")] {
+            assert_eq!(sin_abreviar(x), y);
+        }
+        assert_eq!(sin_abreviar("anotá  Yta y ytx"), "anotá  Yta y ytx");
+        assert_eq!(tema("poneme maria becerra en yt"), Some(Tema { que: "maria becerra".into(), donde: Some("YouTube"), solo_buscar: false }));
     }
 }

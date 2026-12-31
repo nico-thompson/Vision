@@ -1,0 +1,5 @@
+musica_poner/mina = metti mina su yt | metti qualcosa di mina | fammi sentire mina su youtube
+abrir/discord = apri discord | mi apri discord per favore
+cerrar/discord = chiudi discord | chiudi discord che non lo uso
+volumen = abbassa un po' il volume | più forte
+saber = chi canta volare | quanto costa un iphone

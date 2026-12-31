@@ -1,0 +1,6 @@
+musica_poner/ligabue = metti ligabue su youtube | metti una canzone di ligabue | fammi ascoltare ligabue
+abrir/steam = apri steam | aprimi steam per favore | avvia steam
+cerrar/steam = chiudi steam | chiudi steam che si è bloccato
+volumen = abbassa il volume | alza l'audio
+limpiar = pulisci il computer | fai pulizia
+saber = che tempo fa domani | chi è il presidente

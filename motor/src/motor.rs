@@ -2180,7 +2180,7 @@ impl Motor {
         Ok(json!({"tema": a.tema, "sonando": a.sonando, "pagina": a.pagina, "programa": a.programa, "juego": a.juego}))
     }
     /// {texto}: "entrá a Facebook", "buscá X en Reddit". {nombre}: una de la lista o una dirección.
-    /// {primera}: algo que no se conoce. La dirección siempre se arma en paginas.rs.
+    /// {primera}: algo que no se conoce, que se busca en Google. La dirección siempre se arma en paginas.rs.
     fn pagina_abrir(&self, d: &Value) -> Res<Value> {
         let de = |k: &str| d[k].as_str().filter(|t| !t.is_empty() && t.len() <= 1000);
         let (p, como) = match (de("texto"), de("nombre"), de("primera")) {

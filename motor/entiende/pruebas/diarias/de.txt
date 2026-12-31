@@ -1,0 +1,8 @@
+musica_poner/rammstein = spiel rammstein auf yt | ich will rammstein hören
+abrir/discord = öffne discord | kannst du discord öffnen
+cerrar/discord = mach discord zu
+volumen = mach lauter | dreh die lautstärke runter
+limpiar = räum den pc auf | lösche den müll
+web/pizza rezept = such pizza rezept bei google
+saber = wer hat gestern gewonnen
+lenta = mein pc ist so langsam

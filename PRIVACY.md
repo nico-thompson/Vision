@@ -16,7 +16,7 @@ Visión has no account, no telemetry and no ads. Nobody, including its author, r
 | You ask to update Visión | GitHub |
 | You ask for the speech model | GitHub, once |
 | You ask to update your programs | winget, Microsoft's installer |
-| You ask it to open a page, search or play a song | Your own browser opens the site: Google, YouTube, Spotify, DuckDuckGo or the one you named, with what you asked for |
+| You ask it to open a page, search or play a song | Your own browser opens the site: Google, YouTube, Spotify or the one you named, with what you asked for |
 
 As with any connection, those sites see your IP address and apply their own privacy policies.
 
@@ -38,6 +38,6 @@ Visión no tiene cuenta, seguimiento ni publicidad. Nadie, tampoco su autor, rec
 | Si pedís actualizar Visión | GitHub |
 | Si pedís el reconocedor de voz | GitHub, una vez |
 | Si pedís actualizar tus programas | winget, el instalador de Microsoft |
-| Si le pedís abrir una página, buscar o poner un tema | Tu navegador abre el sitio: Google, YouTube, Spotify, DuckDuckGo o el que nombraste, con lo que pediste |
+| Si le pedís abrir una página, buscar o poner un tema | Tu navegador abre el sitio: Google, YouTube, Spotify o el que nombraste, con lo que pediste |
 
 Como en cualquier conexión, esos sitios ven tu dirección IP y aplican sus propias políticas.

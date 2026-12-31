@@ -1,0 +1,5 @@
+musica_poner/kraftwerk = spiel kraftwerk auf yt | mach kraftwerk an | spiel was von kraftwerk
+abrir/discord = öffne mal discord | mach bitte discord auf
+cerrar/discord = schließ mal discord | mach discord zu
+volumen = mach die musik lauter | nicht so laut
+saber = wer singt 99 luftballons | wie viel kostet ein iphone

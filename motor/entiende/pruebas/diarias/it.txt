@@ -1,0 +1,8 @@
+musica_poner/laura pausini = fammi sentire laura pausini | metti laura pausini su yt
+abrir/discord = mi apri discord? | apri discord
+cerrar/discord = chiudimi discord
+volumen = alza il volume
+limpiar = libera spazio sul disco | pulisci il pc
+web/ricetta pizza = cerca ricetta pizza su google
+saber = chi ha vinto la partita ieri
+lenta = il pc è lento

@@ -1,0 +1,8 @@
+musica_poner/laura pausini = metti un po' di laura pausini | voglio ascoltare laura pausini su youtube
+abrir/discord = avvia discord
+cerrar/discord = chiudi discord | termina discord
+volumen = è troppo alto | abbassa un po' l'audio
+limpiar = cancella i file spazzatura
+web/ricetta pizza = cerca ricetta pizza su internet
+saber = domani piove?
+lenta = perché il computer va a scatti

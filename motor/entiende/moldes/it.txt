@@ -22,6 +22,9 @@ $PREGUNTAS = chi/qual/quale/quali/quando/dove/dov/come/com/quanto/quanta/quanti/
 // Ampliación del 31/12/2026: lo que se niega, y formas más habladas.
 $chiudilo = chiudilo/chiudila/chiudi/terminalo/uccidilo/ammazzalo/arrestalo/toglilo/chiudilo_subito
 $motivo = si_e_bloccato/si_e_piantato/e_bloccato/non_risponde/si_blocca/mi_mangia/mangia/usa/consuma/mi_da_fastidio/da_fastidio/rallenta/mi_rallenta/e_impallato/si_e_impallato/non_mi_serve/non_lo_uso
+#saber/@ = chi canta/ha_scritto/ha_vinto/ha_inventato/era @
+#musica_poner/@ = cerca @ su youtube e mettilo/mettila/riproducilo/fallo_partire
+#web/@ = apri google/chrome/il_browser e cerca @
 #win_brillo = attiva/disattiva/accendi/spegni/metti/togli la?/il? luce/filtro/filtro_luce notturna/blu
 #ajeno = chiudi/apri/sbatti la/il/le/i porta/frigo/tende/rubinetto/frigorifero @? | chiudi/apri la finestra che/perche/della @
 #ajeno = spegni/accendi la/il/le/i luce/luci/forno/fuoco/riscaldamento/tele/ventilatore/gas della?/del?/in?/di? cucina?/camera?/bagno?/sala?
@@ -274,3 +277,5 @@ volume al 50 = $alza/$abbassa/$accendi/porta $il? volume/audio a/alla/di meta | 
 #quiero_ver_pagina/@ = vai/portami/entra/andiamo/entriamo/voglio_andare/voglio_entrare/andare/fammi_andare/fammi_entrare su/sul/in/a @
 #que_es/@ = cos_e/che_cos_e/cosa_e/cosa_fa/a_cosa_serve/a_che_serve/spiegami_cos_e/che_roba_e $il? programma?/processo? @ | $il? @ e pericoloso/un_virus/sicuro/necessario/affidabile/importante
 #instalar/@ = installa/installami/scarica/scaricami/scaricare/voglio_installare/voglio_scaricare/aiutami_a_installare/come_installo/trovami/procurami/mi_serve_installare $il? programma?/gioco?/app? @
+// 0.4.7: richieste di tutti i giorni.
+#musica_poner/@ = spara/lancia/passa/metti/fammi_sentire/fammi_ascoltare/mettimi un_po?/qualcosa?/una_canzone?/un_pezzo?/un_brano? di/dei/degli/della/del @ | ho_voglia_di_ascoltare/ascoltiamo/sentiamo @

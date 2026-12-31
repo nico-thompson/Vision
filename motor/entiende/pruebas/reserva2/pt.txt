@@ -1,0 +1,8 @@
+musica_poner/anitta = toca uma música da anitta | quero ouvir anitta no youtube
+abrir/discord = abre o discord pra mim | pode abrir o discord?
+cerrar/discord = mata o discord | fecha o discord que travou
+volumen = tá muito alto
+limpiar = apaga o lixo
+web/receita de pizza = pesquisa receita de pizza no google
+saber = vai chover amanhã?
+lenta = por que o computador tá travando

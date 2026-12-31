@@ -1,0 +1,7 @@
+musica_poner/coldplay = play coldplay on youtube | put on coldplay | play some coldplay please | i want to listen to coldplay
+abrir/steam = open steam please | could you open steam | run steam
+cerrar/steam = close steam it's frozen | quit steam | stop steam
+volumen = volume up | make it louder | lower the volume
+limpiar = clean my computer | delete junk files
+saber = how old is messi | what time does the game start
+web/bread recipes = search bread recipes on google | google bread recipes

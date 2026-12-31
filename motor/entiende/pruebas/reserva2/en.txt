@@ -1,0 +1,11 @@
+musica_poner/dua lipa = put some dua lipa on | i wanna hear dua lipa | can you play dua lipa on youtube
+abrir/discord = open up discord for me | can you launch discord
+cerrar/discord = shut discord down | close discord
+web/pizza recipes = google pizza recipes
+saber = how tall is the eiffel tower | what's the weather tomorrow
+volumen = turn it up | mute the sound
+limpiar = clean up my pc
+lenta = my pc is so slow
+grabar = record my screen
+disco = how much space do i have left
+musica_otra = skip this song | i don't like this one, play another

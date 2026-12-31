@@ -1,0 +1,6 @@
+musica_poner/ludmilla = toca ludmilla no youtube | coloca ludmilla pra tocar | quero ouvir ludmilla | bota uma da ludmilla
+abrir/steam = abre a steam | abre o steam por favor | quero abrir o steam
+cerrar/steam = fecha a steam | fecha o steam que travou
+volumen = diminui o volume | aumenta o som
+limpiar = faz uma limpeza no pc | limpa meu computador
+saber = quanto tá o dólar | quem é o presidente do brasil

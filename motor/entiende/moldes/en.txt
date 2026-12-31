@@ -21,6 +21,10 @@ $PREGUNTAS = who/who_s/whose/what/what_s/whats/when/when_s/where/where_s/why/how
 // Ampliación del 31/12/2026: lo que se niega, y formas más habladas.
 $killit = close_it/kill_it/shut_it_down/quit_it/end_it/force_close_it/get_rid_of_it/close_that/shut_it
 $why = is_eating/it_s_eating/is_using/it_s_using/is_hogging/it_s_hogging/froze/is_frozen/is_stuck/crashed/hangs/is_not_responding/is_annoying_me/is_bugging_me/it_s_annoying/i_m_not_using_it/i_don_t_need_it/i_don_t_use_it/is_slowing_me_down/is_slowing_down_my_pc
+#saber/@ = what_time/when does/do/is/did/will @ start/begin/open/close/play/end/finish/air
+#musica_poner/@ = search/find/look_up/look_for @ on youtube and play/put_on it/that?
+#web/@ = open google/chrome/the_browser and search/look/google for?/up? @
+#musica_poner/@ = change/switch it?/this?/the_song? and?/to? play/put_on @
 #win_brillo = turn/switch/put/set/enable/disable/use/i_want on?/off? the? night/blue light/light_filter on?/off?
 #ajeno = open/close/shut/lock/knock_on the/that/your door/fridge/window/curtains/gate it_s/its/because/behind/in/of/when/please_it_s @
 #ajeno = open/close/shut/lock the/that/your door/fridge/curtains/gate
@@ -282,3 +286,9 @@ undo the last thing = $on?/revert/undo/reverse/take_back/roll_back/cancel/restor
 #abierto/@ = is/do_i_have/have_i_got/did_i_leave/check_if/see_if $the? @ is? still? open/running/up/active/on right_now?/in_the_background? | how_much ram/memory/cpu/resources is/does $the? @ using/use/eating/taking/hogging/consuming/eat/take up?
 #que_es/@ = what_s/what_is/whats/tell_me_about/explain/what_does this? process?/program?/app?/file? @ process/program/app/file/exe/do/service | is $the? @ safe/dangerous/a_virus/malware/important/necessary/needed/bad | can/should i close/kill/delete/remove/uninstall $the? @ safely?
 #instalar/@ = get/grab/i_want/i_need/fetch/download/install me? $the? app?/program?/game? @ on/installed/for/onto $the? $pc? | download_and_install/help_me_install/i_want_to_install/i_need_to_install/i_wanna_install/how_do_i_install/where_do_i_download/where_can_i_get/get_me $the? @
+// 0.4.7: everyday requests.
+#musica_poner/@ = put/throw/stick/chuck on? some/a_little/a_bit_of/something_by/anything_by @ on? | i_want_to/i_wanna/i'd_like_to/let_me/let's hear/listen_to some?/something_by?/a_song_by? @ | got/have any/some music/songs by/from @
+#musica_otra = i don't/dont/do_not like/want/love this/that song/one/track? play/put/give_me? something_else/another/another_one/the_next_one/next? on?
+#cerrar/@ = get_rid_of/shut/turn_off/kill @ it's/its/it_is/because_it's/because_it_is frozen/stuck/lagging/annoying/slow/not_responding/hanging
+#volumen = it's/its/it_is/that's/way too/so/very loud/quiet/low
+#abrir_si_esta/@ = i_need/give_me/get_me/i_want/bring_me the?/my? @

@@ -22,6 +22,9 @@ $PREGUNTAS = qui/quel/quelle/quels/quelles/quand/ou/comment/combien/pourquoi/que
 // Ampliación del 31/12/2026: lo que se niega, y formas más habladas.
 $fermele = ferme_le/ferme_la/tue_le/quitte_le/ferme/arrete_le/coupe_le/vire_le/ferme_moi_ca/ferme_ca
 $raison = a_plante/a_bugue/est_bloque/est_fige/ne_repond_plus/repond_plus/bouffe/me_bouffe/utilise/consomme/m_enerve/me_soule/rame/ralentit/bug/plante/prend/me_prend
+#saber/@ = qui est/etait/a_gagne/a_ecrit/chante/a_invente le/la/les/l? @
+#musica_poner/@ = cherche/recherche @ sur youtube et mets_le/lance_le/mets_la/joue_le/lance
+#web/@ = ouvre google/chrome/le_navigateur et cherche/recherche @
 #win_brillo = active/desactive/mets/allume/eteins/enleve l?/la? eclairage/lumiere/filtre nocturne/bleue/bleu/de_nuit
 #ajeno = ferme/ouvre/claque la/le/les porte/frigo/volets/rideaux/robinet @? | ferme/ouvre la fenetre il/de/parce @
 #ajeno = eteins/allume/coupe la/le/les lumiere/lumieres/four/chauffage/tele/gaz/ventilateur @?
@@ -277,3 +280,5 @@ mets le volume à 50 = $monte/$baisse/$active/regle $le? volume/son a/de/sur la?
 #que_es/@ = c_est_quoi/qu_est_ce_que_c_est_que/a_quoi_sert/que_fait/qu_est_ce_que_fait/explique_moi_ce_qu_est $le? programme?/processus? @ | $le? @ est? c_est? dangereux/un_virus/sur/necessaire/utile/fiable
 #instalar/@ = installe/telecharge/installer/telecharger/je_veux_installer/je_veux_telecharger/trouve_moi/recupere/aide_moi_a_installer/comment_installer/j_aimerais_avoir moi? $le? programme?/jeu?/appli?/logiciel? @
 #nota/@ = ecris/prends/fais/cree/ajoute/enregistre/garde moi? une/dans_mes/en note/notes que?/avec?/qui_dit?/disant?/pour?/de?/d? qu?/que? @
+// 0.4.7 : demandes de tous les jours.
+#musica_poner/@ = balance/envoie/passe/mets/lance/mets_moi/passe_moi un_peu?/un_morceau?/une_chanson?/un_titre?/quelque_chose? de/du/des @ | j'ai_envie_d_ecouter/envie_d_ecouter/on_ecoute @

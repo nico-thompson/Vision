@@ -1,0 +1,6 @@
+musica_poner/adele = play adele on yt | could you play some adele | put adele on
+abrir/discord = open discord my friends are waiting | i need discord
+cerrar/discord = close discord it's too slow | can you close discord
+volumen = turn down the volume | a bit louder
+saber = when does the match start | who invented the telephone
+limpiar = clean the pc | get rid of the junk

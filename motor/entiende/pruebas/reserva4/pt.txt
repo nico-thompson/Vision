@@ -1,0 +1,5 @@
+musica_poner/alok = toca alok no yt | coloca alok aí | bota um som do alok
+abrir/discord = abre o discord que tão me esperando | preciso do discord
+cerrar/discord = fecha o discord | fecha o discord que não uso
+volumen = baixa o volume | coloca mais alto
+saber = que horas são no japão | quem canta garota de ipanema

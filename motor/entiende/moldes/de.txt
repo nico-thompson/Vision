@@ -21,6 +21,10 @@ $PREGUNTAS = wer/was/wann/wo/wie/warum/wieso/weshalb/wohin/woher/welche/welcher/
 // Ampliación del 31/12/2026: lo que se niega, y formas más habladas.
 $zu = schließ_es/schliess_es/schließe_es/mach_es_zu/mach_zu/beende_es/kill_es/schließ_das/mach_das_zu/schließ_ihn/mach_es_aus/weg_damit
 $grund = hangt/ist_abgesturzt/reagiert_nicht/reagiert_nicht_mehr/ist_eingefroren/frisst/frisst_mir/braucht/verbraucht/nervt/nervt_mich/bremst/spinnt/ist_abgeschmiert/hangt_sich_auf
+#saber/@ = wer singt/schrieb/war/hat_gewonnen/erfand @
+#musica_poner/@ = such/suche @ auf youtube und spiel/spiele es/das/ab?
+#web/@ = google/googel/googl mal/bitte/kurz @
+#musica_poner/@ = mach @ an
 #win_brillo = schalte/schalt/mach/aktiviere/deaktiviere/stell den?/das? nachtlicht/blaulichtfilter/blaulicht/nachtmodus an?/aus?/ein?
 #ajeno = mach/schließ/schliess/offne die/den/das tur/haustur/kuhlschrank/vorhang/gardinen zu?/auf? @? | mach/schließ/schliess das fenster zu? es/weil/im @
 #ajeno = mach/schalte/schalt das/die/den/der licht/lampe/herd/heizung/fernseher/ofen in? der? kuche?/im?/bad?/schlafzimmer? aus/an
@@ -275,3 +279,6 @@ lautstärke auf 50 = $lauter/reduziere/setz $der? lautstarke/ton/sound auf $der?
 #abierto/@ = ist/lauft/hab_ich/habe_ich/schau_ob $der? @ noch?/schon?/gerade? offen/geoffnet/aktiv/an/gerade/im_hintergrund/noch ist? | lauft $der? @ gerade?/noch?/im_hintergrund? | wie_viel ram/speicher/arbeitsspeicher/cpu braucht/frisst/nutzt/verbraucht $der? @
 #que_es/@ = was_ist/was_macht/wofur_ist/wozu_dient/was_tut/erklar_mir_was_ist $der? programm?/prozess? @ | ist $der? @ gefahrlich/ein_virus/sicher/wichtig/notwendig/schadlich
 #instalar/@ = installier/installiere/lad/lade/hol/besorg/download mir?/bitte?/mal? $der? programm?/spiel?/app? @ runter?/herunter?/auf_den_pc?/auf_meinen_pc? | ich_will/ich_mochte/ich_brauche/hilf_mir/wie_kann_ich $der? @ installieren/herunterladen/runterladen/haben/zu_installieren
+// 0.4.7: Alltägliches.
+#musica_poner/@ = mach/leg/hau/schmeiß musik?/was?/etwas?/mal? von @ an/auf/rein | ich_will/ich_möchte/ich_moechte/lass_uns/lass_mich was?/musik?/etwas?/mal? von? @ hören/hoeren
+#cerrar/@ = mach/tu @ zu/weg/aus

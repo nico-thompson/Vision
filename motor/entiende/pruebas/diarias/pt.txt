@@ -1,0 +1,8 @@
+musica_poner/anitta = bota anitta aí | coloca anitta no yt
+abrir/discord = abre o discord
+cerrar/discord = fecha o discord
+volumen = abaixa um pouco o som | aumenta o volume
+limpiar = limpa o pc | libera espaço no disco
+web/receita de pizza = procura receita de pizza na internet
+saber = quem ganhou o jogo ontem
+lenta = meu pc tá lento

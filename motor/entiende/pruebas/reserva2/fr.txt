@@ -1,0 +1,8 @@
+musica_poner/stromae = mets stromae sur yt | tu peux mettre stromae sur youtube ?
+abrir/discord = ouvre discord
+cerrar/discord = ferme discord
+volumen = monte le son | c'est trop fort
+limpiar = libère de l'espace | nettoie le pc
+web/recette de pizza = cherche recette de pizza sur google
+saber = il va pleuvoir demain ?
+lenta = pourquoi mon ordi rame

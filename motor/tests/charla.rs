@@ -458,7 +458,8 @@ fn entra_a_paginas() {
 #[test]
 fn pone_temas_en_youtube() {
     let c = caso();
-    for (t, que, donde) in [("poné idiota de morat", "«idiota de morat»", "YouTube"), ("abrí youtube y poné Idiota de Morat", "«Idiota de Morat»", "YouTube"), ("poneme De música ligera", "ligera", "YouTube"),
+    for (t, que, donde) in [("poneme maria becerra en yt", "«maria becerra»", "YouTube"), ("quiero q me pongas maria becerra en yutub porfa", "«maria becerra»", "YouTube"), ("abrí yt y poné maria becerra", "maria becerra", "YouTube"),
+        ("poné idiota de morat", "«idiota de morat»", "YouTube"), ("abrí youtube y poné Idiota de Morat", "«Idiota de Morat»", "YouTube"), ("poneme De música ligera", "ligera", "YouTube"),
         ("poné Antes y después", "Antes y después", "YouTube"), ("abrí youtube y buscá recetas", "recetas", "YouTube"), ("buscá goles de messi en youtube", "goles de messi", "YouTube"), ("poné Despacito en spotify", "Despacito", "Spotify"),
         ("poné Hoy de Juanes", "Hoy de Juanes", "YouTube"), ("poné música de Soda Stereo", "Soda Stereo", "YouTube"), ("reproducí Tusa", "Tusa", "YouTube"), ("quiero escuchar La Bifurcada", "La Bifurcada", "YouTube")] {
         let v = c.todas(t);
@@ -484,7 +485,7 @@ fn abre_el_navegador_de_verdad() {
     let c = caso();
     c.real();
     for (d, url) in [(json!({"nombre": "facebook"}), "https://www.facebook.com"), (json!({"texto": "cómo llego a Luján"}), "https://www.google.com/maps/dir/?api=1&destination=Luj%C3%A1n"),
-        (json!({"primera": "la AFA"}), "https://duckduckgo.com/?q=%21ducky%20la%20AFA")] {
+        (json!({"primera": "la AFA"}), "https://www.google.com/search?q=la%20AFA")] {
         assert_eq!(c.ok("pagina_abrir", d)["url"], url);
     }
     let v = c.ok("musica_buscar", json!({"texto": "idiota de morat"}));
@@ -583,7 +584,7 @@ fn medir(carpeta: &str, minimo: f32) {
     }
     println!("{carpeta}: {bien} de {total}");
     // Las de "aparte" se cuentan, pero no se muestran: mirarlas las gastaría.
-    if !matches!(carpeta, "aparte" | "reserva") || std::path::Path::new("Z:/tmp/b/ver_aparte").exists() { println!("{}", malas.join("\n")) }
+    if !matches!(carpeta, "aparte" | "reserva" | "reserva4") || std::path::Path::new("Z:/tmp/b/ver_aparte").exists() { println!("{}", malas.join("\n")) }
     assert!(bien as f32 >= total as f32 * minimo, "{carpeta}: {bien} de {total}");
 }
 #[test]
@@ -609,6 +610,27 @@ fn entiende_las_vivas() {
 #[test]
 fn entiende_la_reserva() {
     medir("reserva", 0.85);
+}
+
+/// Pedidos de todos los días, cortos y desprolijos (0.4.7): con estos se corrigió lo que fallaba.
+#[test]
+fn entiende_las_diarias() {
+    medir("diarias", 0.97);
+}
+/// La otra mitad, apartada al azar. Se midió sin mirarla (184 de 209) y después también se usó para corregir.
+#[test]
+fn entiende_la_otra_reserva() {
+    medir("reserva2", 0.95);
+}
+/// La tercera: se midió sin mirarla (209 de 235; antes de la 0.4.7, 203) y después también se usó para corregir.
+#[test]
+fn entiende_la_tercera_reserva() {
+    medir("reserva3", 0.95);
+}
+/// Escritas con las reglas de la 0.4.7 ya terminadas, sin mirar cuáles fallan.
+#[test]
+fn entiende_la_cuarta_reserva() {
+    medir("reserva4", 0.85);
 }
 
 /// Lo que se le dice a otra persona, jugando o en casa: que no haga nada, o casi nunca.

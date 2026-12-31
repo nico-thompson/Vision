@@ -1,0 +1,5 @@
+musica_poner/angele = mets angele sur yt | tu peux me mettre angele | lance angele sur youtube
+abrir/discord = ouvre discord | ouvre-moi discord stp
+cerrar/discord = ferme discord qui rame | arrête discord
+volumen = augmente le volume | moins fort
+saber = qui a écrit les misérables | combien coûte un iphone

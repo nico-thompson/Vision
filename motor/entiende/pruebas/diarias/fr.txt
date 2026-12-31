@@ -1,0 +1,8 @@
+musica_poner/stromae = mets-moi du stromae | je veux écouter stromae
+abrir/discord = lance discord | tu peux ouvrir discord ?
+cerrar/discord = ferme-moi discord | quitte discord
+volumen = baisse un peu le volume
+limpiar = supprime les fichiers inutiles
+web/recette de pizza = cherche recette de pizza sur internet
+saber = qui a gagné le match hier
+lenta = mon pc est lent

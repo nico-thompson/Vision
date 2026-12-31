@@ -23,6 +23,8 @@ $PREGUNTAS = quem/qual/quais/quando/onde/como/quanto/quanta/quantos/quantas/por_
 // Ampliación del 31/12/2026: lo que se niega, y formas más habladas.
 $matao = fecha_ele/fecha_ela/fecha_isso/mata_ele/encerra_ele/fecha/tira_ele/fecha_logo/derruba_ele
 $porque = travou/ta_travado/esta_travado/congelou/ta_travando/nao_responde/ta_comendo/ta_usando/ta_me_irritando/ta_pesando/ta_consumindo/nao_ta_respondendo/bugou/trava/me_irrita/ta_deixando_lento
+#musica_poner/@ = procura/busca/pesquisa @ no youtube e toca/coloca/reproduz/bota
+#web/@ = abre/abra o? google/navegador/chrome e pesquisa/procura/busca/pesquise/procure @
 #win_brillo = liga/desliga/ativa/desativa/poe/quero/tira a?/o? luz/filtro/filtro_de_luz noturna/azul
 #ajeno = fecha/fecha_ai/abre/tranca a/essa porta/geladeira/cortina/torneira/janela_do_quarto @? | fecha/abre a janela que/ta @
 #ajeno = apaga/acende/liga/desliga a/o/as luz/luzes/forno/fogao/ventilador/ar/tv/televisao da?/do?/de? cozinha?/quarto?/sala?/banheiro?
@@ -270,3 +272,6 @@ volume em 50 = $sobe/$desce/$liga/deixa $o? volume/som na/pela/em/no metade/meio
 #abierto/@ = $o? @ $ta ainda?/ja? aberto/rodando/ligado/aberta/ativo | $ta/tenho aberto/rodando $o? @ | quanto/quanta memoria?/ram?/cpu? $o? @ $ta? usa/usando/gasta/gastando/consome/consumindo/comendo/come
 #que_es/@ = o_que_e/o_que_que_e/pra_que_serve/o_que_faz/me_explica_o_que_e/que_diabos_e/que_programa_e $o?/esse?/isso_de? @ | $o? @ e perigoso/seguro/virus/um_virus/confiavel/necessario
 #instalar/@ = instala/instale/baixa/baixe/baixar/quero_baixar/quero_instalar/preciso_do/arruma/me_ajuda_a_instalar/como_instalo/consegue pra_mim?/ai? $o? programa?/jogo?/app? @
+// 0.4.7: pedidos do dia a dia.
+#musica_poner/@ = coloca/coloque/bota/bote/poe/toca/manda/solta/mete uma_musica?/um_som?/algo?/um_pouco? do/da/de @ ai?/pra_mim?/pra_tocar? | bota/bote/solta/manda @ ai/pra_tocar/pra_mim/pra_gente_ouvir
+#abrir_si_esta/@ = preciso/quero/me_da/me_passa do?/da?/o?/a? @

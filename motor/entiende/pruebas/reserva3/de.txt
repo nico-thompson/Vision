@@ -1,0 +1,6 @@
+musica_poner/nena = spiel nena auf youtube | spiel ein lied von nena | ich möchte nena hören
+abrir/steam = öffne steam | starte bitte steam | mach steam auf
+cerrar/steam = schließe steam | mach steam zu
+volumen = mach es lauter | leiser bitte
+limpiar = putz den pc | räum meinen computer auf
+saber = wie wird das wetter morgen | wer ist der präsident

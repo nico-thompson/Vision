@@ -1,0 +1,6 @@
+musica_poner/indochine = mets indochine sur youtube | joue indochine | mets une chanson d'indochine
+abrir/steam = ouvre steam | ouvre-moi steam s'il te plaît | lance steam
+cerrar/steam = ferme steam | ferme steam qui bug
+volumen = baisse le son | mets plus fort
+limpiar = nettoie mon ordinateur | fais le ménage sur le pc
+saber = quel temps fait-il demain | qui est le président

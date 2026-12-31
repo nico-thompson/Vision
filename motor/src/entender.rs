@@ -75,6 +75,56 @@ const ENTEROS: &[&str] = &["rutina", "gusto", "nombre", "nunca", "sin_recordator
 /// Los que esperan el nombre de algo.
 pub const CON_NOMBRE: &[&str] = &["abrir", "jugar", "cerrar", "desinstalar", "sacar", "arranque_sacar", "arranque_poner", "abierto", "que_es"];
 
+/// "Abrime Steam q quiero jugar": estas abreviaturas no pueden ser otra cosa, así que se cambian siempre.
+pub fn sin_q(texto: &str) -> String {
+    let l = crate::idioma::actual();
+    if !matches!(l, "es" | "pt") { return texto.into() }
+    texto.split(' ').map(|p| match (p, l) { ("q" | "Q" | "k" | "qe", "es") | ("q", _) => "que", ("xfa" | "xfis", "es") => "porfa", ("xq" | "xk", "es") => "por qué", _ => p }).collect::<Vec<_>>().join(" ")
+}
+/// Otras maneras de leer lo mismo, para cuando no se entendió: con las abreviaturas enteras, y además sin adornos en el medio.
+pub fn sin_adornos(texto: &str) -> Vec<String> {
+    const CORTAS: &[(&str, &[(&str, &str)])] = &[
+        ("es", &[("q", "que"), ("k", "que"), ("qe", "que"), ("ke", "que"), ("xq", "por que"), ("pq", "por que"), ("porq", "por que"), ("x", "por"), ("d", "de"), ("tmb", "tambien"), ("tb", "tambien"), ("toy", "estoy"), ("ta", "esta"), ("tan", "estan"), ("pa", "para"), ("cdo", "cuando"), ("dnd", "donde"), ("cm", "como"), ("grax", "gracias"), ("msj", "mensaje"), ("prog", "programa"), ("compu", "computadora"), ("aplicasion", "aplicacion"), ("qiero", "quiero"), ("kiero", "quiero"), ("nesecito", "necesito"), ("nesesito", "necesito"), ("necesitó", "necesito")]),
+        ("en", &[("u", "you"), ("ur", "your"), ("pls", "please"), ("plz", "please"), ("wanna", "want to"), ("gonna", "going to"), ("gimme", "give me"), ("lemme", "let me"), ("r", "are"), ("pc's", "pc is"), ("vol", "volume"), ("rn", "now")]),
+        ("pt", &[("vc", "voce"), ("q", "que"), ("pq", "por que"), ("tb", "tambem"), ("tbm", "tambem"), ("ta", "esta"), ("to", "estou"), ("pra", "para"), ("pro", "para o"), ("n", "nao"), ("hj", "hoje")]),
+        ("fr", &[("stp", "s'il te plait"), ("svp", "s'il vous plait"), ("pk", "pourquoi"), ("pq", "pourquoi"), ("t", "tu"), ("ds", "dans"), ("qq", "quelque"), ("bcp", "beaucoup")]),
+        ("it", &[("xke", "perche"), ("xche", "perche"), ("cmq", "comunque"), ("nn", "non"), ("x", "per"), ("qnt", "quanto"), ("cn", "con")]),
+        ("de", &[("bitt", "bitte"), ("nich", "nicht"), ("ne", "eine"), ("nen", "einen"), ("grad", "gerade"), ("vllt", "vielleicht"), ("isn", "ist ein")]),
+    ];
+    const ADORNOS: &[(&str, &[&str])] = &[
+        ("es", &["un toque", "un toquecito", "un poquito", "un cacho", "un cachito", "un segundo", "un segundito", "un minuto", "un minutito", "un ratito", "un rato", "de una", "de una vez", "por favor", "porfa", "porfis", "nomas", "viste", "tipo", "che", "boludo", "loco", "ahi", "rapido", "rapidito", "urgente", "ya mismo", "si podes", "si puede ser", "la verdad", "asi de una", "de nuevo"]),
+        ("en", &["please", "real quick", "for me", "for a second", "for a sec", "for a bit", "a little", "a bit", "just", "maybe", "right now", "quickly", "kindly", "like"]),
+        ("pt", &["por favor", "um pouco", "um pouquinho", "rapidinho", "ai", "um segundo", "um instante", "logo", "pra mim", "para mim", "por gentileza"]),
+        ("fr", &["s'il te plait", "un peu", "vite", "juste", "une seconde", "un instant", "stp", "un moment", "pour moi"]),
+        ("it", &["per favore", "un po", "un attimo", "un secondo", "subito", "per me", "magari", "dai", "veloce"]),
+        ("de", &["bitte", "mal", "kurz", "schnell", "eben", "doch", "einen moment", "fur mich", "ein bisschen", "einfach"]),
+    ];
+    let l = crate::idioma::actual();
+    let de = |x: &str| x == l;
+    let palabras: Vec<&str> = texto.split_whitespace().take(40).collect();
+    let cortas = CORTAS.iter().find(|x| de(x.0)).map_or(&[][..], |x| x.1);
+    let enteras: Vec<String> = palabras.iter().flat_map(|p| {
+        let q = plano(p);
+        let e = cortas.iter().find(|c| c.0 == q).map_or_else(|| p.to_string(), |c| c.1.to_string());
+        e.split(' ').map(String::from).collect::<Vec<_>>()
+    }).collect();
+    let mut sin = enteras.clone();
+    let mut adornos: Vec<Vec<String>> = ADORNOS.iter().find(|x| de(x.0)).map_or(vec![], |x| x.1.iter().map(|a| a.split(' ').map(plano).collect()).collect());
+    adornos.sort_by_key(|a| std::cmp::Reverse(a.len()));
+    let mut i = 0;
+    while i < sin.len() {
+        match adornos.iter().find(|a| a.len() + 1 < sin.len() && i + a.len() <= sin.len() && a.iter().zip(&sin[i..]).all(|(x, y)| *x == plano(y))) {
+            Some(a) => { sin.drain(i..i + a.len()); }
+            None => i += 1,
+        }
+    }
+    let (a, b, c) = (palabras.join(" "), enteras.join(" "), sin.join(" "));
+    let mut v = vec![];
+    if b != a { v.push(b.clone()) }
+    if c != b { v.push(c) }
+    v
+}
+
 pub fn existe(id: &str) -> bool {
     REGLAS.iter().any(|r| r.0 == id)
 }
@@ -489,6 +539,12 @@ pub fn parecido(escrito: &str, nombre: &str) -> f32 {
     }
     if e == n {
         return 1.0;
+    }
+    // Como se les dice, o como suenan escritos en castellano.
+    const ASI: &[(&str, &[&str])] = &[("minecraft", &["maincra", "maicra", "maincraft", "maicraft", "mincra", "maincrah"]), ("discord", &["ds", "dc", "discor", "discorc"]), ("spotify", &["espotifai", "spotifai", "espotify"]),
+        ("fortnite", &["fornai", "fortnai", "forni", "fornite"]), ("google chrome", &["crom", "gugul crom", "el crom"]), ("roblox", &["roblos", "robloc"]), ("steam", &["estim", "stim", "esteam"])];
+    if ASI.iter().any(|x| x.0 == n && x.1.contains(&e.as_str())) {
+        return 0.95;
     }
     let junto = |s: &str| s.replace(' ', "");
     let (ej, nj) = (junto(&e), junto(&n));
