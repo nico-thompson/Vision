@@ -14,8 +14,8 @@ use windows_sys::Win32::Security::Cryptography::{BCryptHash, BCRYPT_SHA256_ALG_H
 use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
 
 /// Claves públicas que valen: la de siempre y una de repuesto, por si se pierde la primera.
-/// Vacía: no se acepta ninguna actualización.
-const CLAVES: &[&str] = &[];
+/// Vacía: no se acepta ninguna actualización. Van en el formato de minisign 2 (SLH-DSA) o en el anterior (Ed25519).
+const CLAVES: &[&str] = &["U0ySdqrTz0ov+/sZZF0ZSd1Fx07EZt5TS0ZEusHZUpyT5IE1K1gh4ruT"];
 /// De dónde se puede bajar. La firma ya alcanza; esto es una traba más.
 const ORIGEN: &str = "https://github.com/";
 const MAX_FICHA: usize = 64 << 10;
@@ -121,6 +121,23 @@ mod pruebas {
             f[i] ^= 1;
             assert!(v(&[BUENA], "0.2.0", &f, FIRMA).is_err(), "byte {i}");
         }
+    }
+    /// La clave de Visión es de minisign 2, que firma distinto.
+    #[test]
+    fn acepta_minisign_2() {
+        const NUEVA: &str = "U0zJ1z8L4x76MzTp6KFvRUVnDmZNNftEPXTvHP83RIzxv/pANrFecfn4";
+        const FIRMA_2: &[u8] = include_bytes!("../tests/datos/ficha.json.minisig2");
+        let v = |c: &[&str], a: &str, f: &[u8]| novedad_con(c, a, f, FIRMA_2);
+        assert_eq!(v(&[NUEVA], "0.2.0", FICHA).unwrap().unwrap().version, "0.3.0");
+        assert!(v(&[NUEVA], "0.3.0", FICHA).unwrap().is_none());
+        assert!(v(&[BUENA, OTRA], "0.2.0", FICHA).is_err() && v(CLAVES, "0.2.0", FICHA).is_err());
+        for i in [0, 40, FICHA.len() - 1] {
+            let mut f = FICHA.to_vec();
+            f[i] ^= 1;
+            assert!(v(&[NUEVA], "0.2.0", &f).is_err(), "byte {i}");
+        }
+        // Una clave mal copiada dejaría a todos sin actualizaciones, en silencio.
+        assert!(!CLAVES.is_empty() && CLAVES.iter().all(|c| PublicKey::from_base64(c).is_ok()));
     }
     #[test]
     fn versiones() {

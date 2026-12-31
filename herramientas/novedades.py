@@ -3,7 +3,7 @@
 
   python3 herramientas/novedades.py <dueño/repositorio> <version> <instalador.exe> <salida.json> "Cambio 1" "Cambio 2"
 
-Después se firma, en la PC del autor:  minisign -Sm novedades.json -x novedades.json.firma
+Después se firma, en la PC del autor:  minisign -Sm novedades.json -s vision.key -x novedades.json.firma
 La clave privada nunca va en el repositorio."""
 import hashlib, json, re, sys
 from pathlib import Path
