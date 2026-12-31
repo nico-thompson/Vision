@@ -9,6 +9,6 @@ First public version. Primera versión pública.
 - Live readings, cleanup, disk map, duplicates, programs, startup, uninstalling with leftovers, games, modes, routines, backups and quick fixes. · Datos en vivo, limpieza, mapa del disco, duplicados, programas, inicio, desinstalar con restos, juegos, modos, rutinas, copias y arreglos rápidos.
 - Screen recording to MP4 and screenshots. · Grabación de pantalla en MP4 y capturas.
 - Asking for a song sends your browser straight to the first video. · Al pedir un tema, el navegador va directo al primer video.
-- Looks for new versions here, and accepts only signed ones. · Busca versiones nuevas acá, y acepta solo las firmadas.
+- Tells you when a new version is out, downloads it with a progress bar while you keep working, and reopens by itself. Only signed versions are accepted. · Avisa cuando hay una versión nueva, la baja con una barra de progreso mientras seguís con lo tuyo, y se vuelve a abrir sola. Acepta solo versiones firmadas.
 
 Versions 0.1.0 to 0.4.5 were private. · Las versiones 0.1.0 a 0.4.5 fueron privadas.

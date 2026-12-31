@@ -873,6 +873,18 @@ fn aprende_de_lo_que_se_elige() {
     assert_eq!(c.ok("memoria", json!({}))["apodos"].as_array().unwrap().len(), n);
 }
 /// Aprender otra forma de decir algo no deja pasar nada: borrar y cerrar preguntan igual, y un "sí" no se puede disfrazar.
+/// Cambiar de idea entre dos cosas con nombre parecido no le cambia el nombre a ninguna.
+#[test]
+fn cambiar_de_idea_no_confunde_nombres() {
+    let _a = Accesos::de(&[("Flauta Mágica 2023", false), ("Flauta Mágica 2024", false)]);
+    let c = caso();
+    for t in ["che, abrí flauta mágica 2024", "no, abrí flauta mágica 2024", "me refería a flauta mágica 2024", "no, el otro"] {
+        abrio(&c.es("abrí flauta mágica 2023", "abrir"), "2023");
+        abrio(&c.es(t, "abrir"), "2024");
+        let r = c.es("abrí flauta mágica 2023", "abrir");
+        assert!(r["texto"].as_str().unwrap().contains("2023"), "{t}: {r}");
+    }
+}
 #[test]
 fn lo_aprendido_no_saltea_preguntas() {
     let c = caso();

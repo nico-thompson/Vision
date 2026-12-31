@@ -93,6 +93,9 @@ pub struct Motor {
     charla: Charla,
     vigia: Mutex<modos::Vigia>,
     nueva: Mutex<Option<autentica::Novedad>>,
+    /// La versión nueva que se está bajando, para mostrar cuánto falta.
+    bajada: Mutex<Value>,
+    frenar_bajada: AtomicBool,
     pendientes: Mutex<Vec<actualizar::Pendiente>>,
     ocupado: AtomicBool,
     avance: Mutex<Value>,
@@ -165,7 +168,7 @@ impl Motor {
         let m = Arc::new(Motor {
             datos: datos.into(), reg, mem, conf: Confirmaciones::nuevas(Duration::from_secs(600)), mon: Monitor::default(),
             proc: Procesos::default(), hallados: Mutex::default(), mapa: Mapa::default(), planes: Mutex::default(), encontrados: Mutex::default(),
-            menu: Mutex::default(), viejos: Mutex::default(), desinstalador: Mutex::default(), dupl: Duplicados::default(), charla: Charla::default(), vigia: Mutex::default(), nueva: Mutex::default(), pendientes: Mutex::default(), ocupado: false.into(), avance: Mutex::default(),
+            menu: Mutex::default(), viejos: Mutex::default(), desinstalador: Mutex::default(), dupl: Duplicados::default(), charla: Charla::default(), vigia: Mutex::default(), nueva: Mutex::default(), bajada: Mutex::default(), frenar_bajada: false.into(), pendientes: Mutex::default(), ocupado: false.into(), avance: Mutex::default(),
             frenar: false.into(), imagen: Mutex::default(), frenar_imagen: false.into(), avisados: Mutex::default(), grabadora: Default::default(), grabado_en: Mutex::default(), oreja: Default::default(), al_llamar: Mutex::default(), adelanto,
         });
         m.retomar_partida();
@@ -332,6 +335,10 @@ impl Motor {
             // null si no hay nada nuevo, si no hay internet o si todavía no hay dónde mirar: nunca molesta.
             "version_nueva" => Ok(yo.version_nueva()),
             "preparar_actualizar_vision" => yo.preparar_actualizar_vision(),
+            "version_avance" => Ok(yo.version_avance()),
+            "version_frenar" => { yo.frenar_bajada.store(true, Relaxed); Ok(Value::Null) }
+            "version_error_visto" => { let mut b = traba(&yo.bajada); if b["estado"] == "error" { *b = Value::Null } Ok(Value::Null) }
+            "version_estrenada" => yo.version_estrenada(),
             "discos" => Ok(discos::leer().iter().map(discos::Disco::a_json).collect()),
             "diagnostico" => Ok(salud::causas(&salud::medir(&yo.proc.grupos(&yo.nunca().unwrap_or_default())?))),
             "avisos" => Ok(salud::avisos(yo.mem.opcion("avisar_temperatura")? == true).into()),
@@ -2326,33 +2333,102 @@ impl Motor {
         *traba(&self.nueva) = n;
         v
     }
+    /// Cómo va la actualización: null, o estado "baja", "espera", "instala" o "error".
+    pub fn version_avance(&self) -> Value {
+        traba(&self.bajada).clone()
+    }
+    fn actualizando(&self) -> bool {
+        let b = traba(&self.bajada);
+        !b.is_null() && b["estado"] != "error"
+    }
     fn preparar_actualizar_vision(self: &Arc<Self>) -> Res<Value> {
+        if self.actualizando() {
+            return aviso(t!("vision_nueva.en_curso"));
+        }
         let Some(n) = traba(&self.nueva).clone() else { return aviso(t!("actualizar.no_esta")) };
         let (yo, sim) = (self.clone(), self.simula()?);
         self.cartel(Cartel { titulo: t!("vision_nueva.pregunta", v = n.version), texto: t!("vision_nueva.texto", b = tamano(n.bytes)), lineas: n.cambios.clone(),
-            boton: t!("vision_nueva.boton"), nivel: "seguro", que: "que.vision_nueva", ..Default::default() }, Box::new(move || {
-            let accion = t!("accion.vision_nueva");
+            boton: t!("vision_nueva.boton"), nivel: "seguro", que: "que.vision_nueva", extra: json!({"tenes": crate::VERSION, "nueva": n.version}), ..Default::default() }, Box::new(move || {
             if sim {
                 let x = t!("vision_nueva.habria", v = n.version);
-                yo.reg.anotar(&accion, &x, true)?;
+                yo.reg.anotar(&t!("accion.vision_nueva"), &x, true)?;
                 return Ok(simulado(x));
             }
-            yo.hacer(&accion, &n.version, || {
-                // Siempre el mismo nombre: la próxima pisa a esta y no se juntan instaladores.
-                let carpeta = format!("{}\\actualizar", yo.datos);
-                std::fs::create_dir_all(&carpeta)?;
-                let ruta = format!("{carpeta}\\Vision-instalador.exe");
-                let mut f = std::fs::File::create(&ruta)?;
-                let r = novedades::traer(&n.direccion, n.bytes, &mut f, &mut |van| yo.avanzar(van, n.bytes, &n.version));
-                drop(f);
-                if let Err(e) = r.and_then(|_| autentica::instalar(&ruta, &n)) {
-                    let _ = std::fs::remove_file(&ruta);
-                    return Err(e);
+            // Se marca acá y no en el hilo: dos confirmaciones seguidas no arrancan dos bajadas.
+            {
+                let mut b = traba(&yo.bajada);
+                if !b.is_null() && b["estado"] != "error" {
+                    return aviso(t!("vision_nueva.en_curso"));
                 }
-                let x = t!("vision_nueva.abierto", v = n.version);
-                Ok((listo(x.clone()), x))
-            })
+                *b = json!({"estado": "baja", "hechos": 0, "total": n.bytes, "version": n.version});
+            }
+            yo.frenar_bajada.store(false, Relaxed);
+            let x = t!("vision_nueva.bajando", v = n.version);
+            // Baja aparte: mientras tanto se puede seguir usando todo lo demás.
+            std::thread::spawn(move || {
+                let r = yo.hacer(&t!("accion.vision_nueva"), &n.version, || yo.bajar_y_abrir(&n).map(|x| (Value::Null, x)));
+                match r {
+                    Ok(_) => {}
+                    Err(Falla::Cancelado) => yo.version_error(&n.version, &t!("vision_nueva.sin_permiso")),
+                    Err(_) if yo.frenar_bajada.load(Relaxed) => *traba(&yo.bajada) = Value::Null,
+                    Err(e) => yo.version_error(&n.version, &e.texto()),
+                }
+            });
+            Ok(listo(x))
         }))
+    }
+    fn version_error(&self, version: &str, texto: &str) {
+        *traba(&self.bajada) = json!({"estado": "error", "texto": texto, "version": version});
+    }
+    fn bajar_y_abrir(&self, n: &autentica::Novedad) -> Res<String> {
+        let sigue = || !self.frenar_bajada.load(Relaxed);
+        let pone = |estado: &str, hechos: u64| *traba(&self.bajada) = json!({"estado": estado, "hechos": hechos, "total": n.bytes, "version": n.version});
+        // Siempre el mismo nombre: la próxima pisa a esta y no se juntan instaladores.
+        let carpeta = format!("{}\\actualizar", self.datos);
+        std::fs::create_dir_all(&carpeta)?;
+        let ruta = format!("{carpeta}\\Vision-instalador.exe");
+        // Si ya se había bajado entero (por ejemplo, no se dio el permiso), no se baja otra vez.
+        if !autentica::es_el(&ruta, n) {
+            let mut f = std::fs::File::create(&ruta)?;
+            let r = novedades::traer(&n.direccion, n.bytes, &mut f, &mut |van| { pone("baja", van); sigue() });
+            drop(f);
+            if let Err(e) = r {
+                let _ = std::fs::remove_file(&ruta);
+                return Err(e);
+            }
+        }
+        // Nunca se cierra en medio de una limpieza, una copia o una grabación.
+        while self.ocupado() || self.grabando().is_some() {
+            pone("espera", n.bytes);
+            std::thread::sleep(Duration::from_millis(500));
+            if !sigue() {
+                return aviso(t!("frenado"));
+            }
+        }
+        if !sigue() {
+            return aviso(t!("frenado"));
+        }
+        pone("instala", n.bytes);
+        self.reg.guardar_ajuste("version_antes", crate::VERSION)?;
+        match autentica::instalar(&ruta, n) {
+            Ok(()) => Ok(t!("vision_nueva.abierto", v = n.version)),
+            Err(e) => {
+                if !matches!(e, Falla::Cancelado) {
+                    let _ = std::fs::remove_file(&ruta);
+                }
+                Err(e)
+            }
+        }
+    }
+    /// La primera vez que se abre después de actualizarse, dice cuál quedó. Una sola vez.
+    fn version_estrenada(&self) -> Res<Value> {
+        let antes = self.reg.ajuste("version_antes")?.unwrap_or_default();
+        if antes.is_empty() || antes == crate::VERSION {
+            return Ok(Value::Null);
+        }
+        self.reg.guardar_ajuste("version_antes", "")?;
+        let _ = std::fs::remove_file(format!("{}\\actualizar\\Vision-instalador.exe", self.datos));
+        Ok(crate::VERSION.into())
     }
 
     // ---------- en segundo plano ----------

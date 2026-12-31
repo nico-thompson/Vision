@@ -808,6 +808,9 @@ impl Hilo {
         let tipo = memoria_tipo(s(&paso.datos, "tipo"));
         self.previo.abierto = Some(Abierto { dicho: dicho.clone(), nombre: paso.p.nombre.clone(), clave: clave.into() });
         if como.is_empty() { return None }
+        // "Abrí Flauta 1", "no, abrí Flauta 2": si hay algo que se llama justo así, sigue siendo eso. Lo de la web o de escritorio es otra cosa.
+        let igual = |n: &str| buscar::plano(n) == buscar::plano(&dicho);
+        if !igual(&paso.p.nombre) && !paginas::mismo(&dicho, &paso.p.nombre) && (m.menu_inicio().iter().any(|x| igual(&x.0)) || self.juegos(m).iter().any(|x| igual(&x.0))) { return None }
         let primera = !m.apodos().iter().any(|a| a["uso"] == true);
         let ok = m.guardar_apodo(&dicho, tipo, &paso.p.nombre, clave, como == "uso");
         ok.then(|| if como == "dicho" { t!("aprende.corregi", como = dicho) } else if primera { t!("aprende.eligio_primera", como = dicho) } else { t!("aprende.eligio", como = dicho) })

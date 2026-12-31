@@ -86,10 +86,15 @@ fn comprobar(ruta: &str, n: &Novedad) -> Res<std::fs::File> {
     }
     Ok(f)
 }
+/// ¿Ya está bajado, entero y auténtico?
+pub fn es_el(ruta: &str, n: &Novedad) -> bool {
+    comprobar(ruta, n).is_ok()
+}
 /// Abre el instalador ya comprobado. Se llama solo después de que la persona confirmó.
+/// Con /ACTUALIZA cierra a Visión, muestra solo la barra y la vuelve a abrir.
 pub fn instalar(ruta: &str, n: &Novedad) -> Res<()> {
     let _trabado = comprobar(ruta, n)?; // hasta que el instalador ya está abierto
-    win::abrir_con_windows(ruta, "")
+    win::abrir_con_windows(ruta, "/ACTUALIZA")
 }
 
 #[cfg(test)]

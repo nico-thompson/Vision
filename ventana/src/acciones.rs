@@ -165,8 +165,10 @@ pub fn accion(a: &str, v: &str) {
         "idi" => { let l = vs; guardado(async move { est(|e| e.m["opciones"]["idioma"] = l.clone().into()); pide("guardar_opcion", json!({"clave": "idioma", "valor": l})).await?; memo().await?; if hay() { rehace_todo(); pinta() } Ok(()) }) }
         "arranca" => { let on = v == "1"; corre(async move { let r = pide("arranque_propio", json!({"activar": on})).await; if hay() { match r { Ok(r) => { est(|e| e.e["arranca_con_windows"] = r); aviso("Guardado") } Err(e) => falla(&e) } pinta() } }) }
         "bienv" => hola::empieza(), "tuto" => hola::guia(0), "gsig" => hola::guia(est(|e| e.guia.map_or(0, |g| g + 1))), "gant" => hola::guia(est(|e| e.guia.unwrap_or(0).saturating_sub(1))), "gfin" => hola::fin_guia(false), "gbaja" => hola::baja(), "gprueba" => asiste::dice(tr("¿cómo está mi PC?")),
-        "nueva" => { let (nv, ve) = est(|e| (e.nueva.clone(), s(&e.e, "version").to_string())); let mut v = vec![de(2, format!("Tenés la {} y salió la {}. Tus ajustes y tu memoria quedan igual.", x(ve), x(s(&nv, "version")))).n(1)]; if !li(&nv["cambios"]).is_empty() { v.push(tit("Qué cambia")); lineas(&mut v, &nv["cambios"]) } let _ = dlg("Hay una versión nueva", v, vec![b("Ahora no", "no|", 1), b("Actualizar Visión", "nuevaI|", 2)]); }
-        "nuevaI" => corre(async { haz("preparar_actualizar_vision", json!({}), false).await; }),
+        "nueva" => crate::estrena::abre(),
+        "nuevaC" => corre(async { let _ = pide("version_error_visto", json!({})).await; if hay() { cierra(); crate::estrena::sigue() } }),
+        "nuevaF" => corre(async { let _ = pide("version_frenar", json!({})).await; }),
+        "nuevaO" => corre(async { let _ = pide("version_error_visto", json!({})).await; if hay() { cierra(); crate::estrena::sigue(); crate::estrena::abre() } }),
         _ => ap().m.anotar_error(&format!("ventana: no conozco la acción {a}")),
     }
 }

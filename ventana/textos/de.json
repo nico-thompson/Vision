@@ -170,5 +170,19 @@
  "Aprender con el uso": "Aus der Nutzung lernen",
  "Si hay varios con nombre parecido, recuerdo cuál elegís. Apagado, solo aprendo lo que me digas.": "Wenn mehrere ähnlich heißen, merke ich mir deine Wahl. Ausgeschaltet lerne ich nur, was du mir sagst.",
  "Enseñame cómo le decís a cada cosa": "Bring mir bei, wie du Dinge nennst",
- "Por ejemplo, en la charla: “cuando diga wsp me refiero a WhatsApp”.": "Zum Beispiel im Chat: „wenn ich wsp sage, meine ich WhatsApp“."
+ "Por ejemplo, en la charla: “cuando diga wsp me refiero a WhatsApp”.": "Zum Beispiel im Chat: „wenn ich wsp sage, meine ich WhatsApp“.",
+ "La que tenés": "Deine Version",
+ "La nueva": "Die neue Version",
+ "Hay una versión nueva de Visión": "Es gibt eine neue Version von Visión",
+ "Actualizando Visión a la {}": "Visión wird auf {} aktualisiert",
+ "Bajando": "Wird geladen",
+ "Ya se bajó": "Geladen",
+ "Instalando…": "Wird installiert…",
+ "Podés seguir usando Visión mientras tanto.": "Du kannst Visión währenddessen weiter benutzen.",
+ "Seguir en segundo plano": "Im Hintergrund weiter",
+ "La instalo apenas termine lo que está haciendo Visión.": "Ich installiere sie, sobald Visión mit der laufenden Aufgabe fertig ist.",
+ "Aceptá el permiso de Windows. Visión se cierra unos segundos y se abre sola.": "Bestätige die Windows-Abfrage. Visión schließt sich für ein paar Sekunden und öffnet sich von selbst wieder.",
+ "No se pudo actualizar": "Aktualisierung fehlgeschlagen",
+ "Frenaste la actualización. Tu Visión sigue igual.": "Du hast die Aktualisierung gestoppt. Dein Visión ist unverändert.",
+ "Listo, ya tenés la {}": "Fertig, du hast jetzt die {}"
 }

@@ -109,7 +109,16 @@ fn lengua() -> &'static Lengua {
 
 /// Las palabras sin acentos, y a cuál de las escritas corresponde cada una ("C'est" son dos).
 struct Texto<'a> { crudas: Vec<&'a str>, t: Vec<(String, usize)> }
+/// Llamarla no es decir que no: "che, abrí Word".
+const LLAMA: &[&str] = &["che", "vision", "ey", "hey", "ei", "he", "ehi"];
 impl<'a> Texto<'a> {
+    /// Saca un "no", un "perdón" o un "che" del principio. Sí en `no` solo si de verdad corrige.
+    fn saca_no(&self, a: &mut usize, b: usize, l: &[&str], no: &mut bool) -> bool {
+        let de = *a;
+        let si = self.saca(a, b, l);
+        if si && !(*a == de + 1 && LLAMA.contains(&self.t[de].0.as_str())) { *no = true }
+        si
+    }
     fn de(texto: &'a str) -> Texto<'a> {
         let crudas: Vec<&str> = texto.split_whitespace().collect();
         let t = crudas.iter().enumerate().flat_map(|(i, c)| plano(c).split(' ').filter(|x| !x.is_empty()).map(|x| (x.to_string(), i)).collect::<Vec<_>>()).collect();
@@ -183,7 +192,7 @@ pub fn corrige(texto: &str) -> Option<(String, bool)> {
     let (l, t) = (lengua(), Texto::de(texto));
     let (mut a, n) = (0, t.t.len());
     let mut no = false;
-    while t.saca(&mut a, n, l.no) { no = true }
+    while t.saca_no(&mut a, n, l.no, &mut no) {}
     if t.saca(&mut a, n, l.corrige) {
         return Some((t.escrito(a, n), false));
     }
@@ -197,12 +206,11 @@ pub fn otro(texto: &str) -> bool {
     // "No era ese" y "ese no" están en la lista; "ese" solo, no alcanza.
     let entero = |a: usize| l.otro.iter().any(|f| t.igual(a, f) > 0 && a + f.split(' ').count() == t.t.len());
     let mut no = false;
-    while t.saca(&mut a, t.t.len(), l.no) {
-        no = true;
-        if entero(a) { return true }
+    while t.saca_no(&mut a, t.t.len(), l.no, &mut no) {
+        if no && entero(a) { return true }
     }
     let solas = ["ese", "esa", "era ese", "era esa", "es ese", "es esa", "esse", "essa", "era esse", "era essa", "e esse", "e essa", "that one"];
-    entero(a) && (no || !solas.contains(&plano(texto).as_str()))
+    entero(a) && (no || !solas.contains(&plano(&t.escrito(a, t.t.len())).as_str()))
 }
 /// Con qué verbo se corrige una orden entera: "quise decir que limpies".
 pub fn sin_que(t: &str) -> &str {
@@ -275,11 +283,12 @@ mod pruebas {
     fn corrige_y_pide_el_otro() {
         en("es", || {
             for t in ["no, el otro", "el otro", "ese no", "no era ese", "no, ese no", "No, la otra!"] { assert!(otro(t), "{t}") }
-            for t in ["no", "ese", "abrí el otro día", "otro tema", "no me gusta"] { assert!(!otro(t), "{t}") }
+            for t in ["no", "ese", "che, ese", "abrí el otro día", "otro tema", "no me gusta"] { assert!(!otro(t), "{t}") }
             assert_eq!(corrige("no, me refería a Word"), Some(("Word".into(), false)));
             assert_eq!(corrige("quise decir la de la web"), Some(("la de la web".into(), false)));
             assert_eq!(corrige("no, era Paint"), Some(("Paint".into(), true)));
             assert_eq!(corrige("abrí Paint"), None);
+            assert_eq!(corrige("che visión, abrí Paint"), None);
         });
         for (l, o) in [("en", "no, the other one"), ("pt", "não, o outro"), ("fr", "non, l'autre"), ("it", "no, l'altro"), ("de", "nein, das andere")] { en(l, || assert!(otro(o), "{o}")) }
     }

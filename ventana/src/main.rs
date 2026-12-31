@@ -6,6 +6,7 @@ extern crate vision_motor;
 mod acciones;
 mod ap;
 mod asiste;
+mod estrena;
 mod explica;
 mod flotante;
 mod gema;

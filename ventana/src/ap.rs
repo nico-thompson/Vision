@@ -283,6 +283,7 @@ pub fn tic() {
     }
     let ms = if est(|e| e.mon.is_null()) { 250 } else if !a.usando.get() { 5000 } else { 1000 };
     a.tic.start(TimerMode::SingleShot, Duration::from_millis(ms), || corre(async {
+        if hay() { crate::estrena::sigue() }
         thread_local!(static VUELTA: Cell<u32> = const { Cell::new(0) });
         if !hay() { return }
         crate::ventana::mira_uso(); crate::peso::mira();
@@ -334,8 +335,10 @@ pub fn abrir(m: Arc<Motor>, donde: String) -> Result<(), slint::PlatformError> {
         if !hay() { return }
         lengua(); tema();
         if si("bienvenida_hecha") { let d = if donde.is_empty() { op("seccion_inicial").as_str().unwrap_or("inicio").to_string() } else { donde }; ir2(&d, false); est(|e| e.gen += 1) } else { crate::hola::empieza() }
-        espera(1500).await;
-        if let Ok(v) = pide("version_nueva", json!({})).await { if hay() && v["version"].is_string() { est(|e| e.nueva = v); pinta() } }
+        crate::estrena::sigue();
+        espera(1500).await; if !hay() { return }
+        crate::estrena::recien().await;
+        if let Ok(v) = pide("version_nueva", json!({})).await { if hay() && v["version"].is_string() { est(|e| e.nueva = v); pinta(); crate::estrena::ofrece().await } }
     });
     Ok(())
 }

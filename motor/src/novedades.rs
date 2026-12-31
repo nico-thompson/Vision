@@ -6,7 +6,7 @@ use std::io::Write;
 use std::ptr::{null, null_mut};
 use windows_sys::Win32::Networking::WinHttp::*;
 
-/// "dueño/repositorio". Vacío hasta que exista: así no consulta nada. Está fijo en el programa a
+/// "dueño/repositorio". Vacío, no consulta nada. Está fijo en el programa a
 /// propósito, para que otro programa no pueda apuntarlo a otro lado cambiando un ajuste.
 pub const REPOSITORIO: &str = "nico-thompson/Vision";
 pub const ARCHIVO: &str = "novedades.json";

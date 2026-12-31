@@ -170,5 +170,19 @@
  "Aprender con el uso": "Learn from use",
  "Si hay varios con nombre parecido, recuerdo cuál elegís. Apagado, solo aprendo lo que me digas.": "When several have similar names, I remember which one you choose. When off, I only learn what you tell me.",
  "Enseñame cómo le decís a cada cosa": "Teach me what you call things",
- "Por ejemplo, en la charla: “cuando diga wsp me refiero a WhatsApp”.": "For example, in the chat: “when I say wsp I mean WhatsApp”."
+ "Por ejemplo, en la charla: “cuando diga wsp me refiero a WhatsApp”.": "For example, in the chat: “when I say wsp I mean WhatsApp”.",
+ "La que tenés": "The one you have",
+ "La nueva": "The new one",
+ "Hay una versión nueva de Visión": "There's a new version of Visión",
+ "Actualizando Visión a la {}": "Updating Visión to {}",
+ "Bajando": "Downloading",
+ "Ya se bajó": "Downloaded",
+ "Instalando…": "Installing…",
+ "Podés seguir usando Visión mientras tanto.": "You can keep using Visión in the meantime.",
+ "Seguir en segundo plano": "Continue in the background",
+ "La instalo apenas termine lo que está haciendo Visión.": "I'll install it as soon as Visión finishes what it's doing.",
+ "Aceptá el permiso de Windows. Visión se cierra unos segundos y se abre sola.": "Accept the Windows permission. Visión closes for a few seconds and opens again by itself.",
+ "No se pudo actualizar": "Couldn't update",
+ "Frenaste la actualización. Tu Visión sigue igual.": "You stopped the update. Your Visión is unchanged.",
+ "Listo, ya tenés la {}": "Done, you now have {}"
 }

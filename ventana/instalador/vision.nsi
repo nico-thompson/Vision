@@ -9,6 +9,7 @@ SetCompressor /SOLID lzma
 !include MUI2.nsh
 !include LogicLib.nsh
 !include WinVer.nsh
+!include FileFunc.nsh
 !include x64.nsh
 !define CLAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\Vision"
 !define RUN "Software\Microsoft\Windows\CurrentVersion\Run"
@@ -30,12 +31,14 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "© 2026 Nico Thompson"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "$(HOLA)"
 !define MUI_WELCOMEPAGE_TEXT "$(HOLA_T)"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SoloInstalar
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE Cerrar
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 ; Se abre a través del Explorador: así Visión no hereda el permiso de administrador del instalador.
 !define MUI_FINISHPAGE_TITLE "$(LISTA)"
 !define MUI_FINISHPAGE_TEXT "$(LISTA_T)"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SoloInstalar
 !define MUI_FINISHPAGE_RUN ""
 !define MUI_FINISHPAGE_RUN_FUNCTION Abrir
 !define MUI_FINISHPAGE_RUN_TEXT "$(ABRIR)"
@@ -47,6 +50,9 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "© 2026 Nico Thompson"
 !insertmacro MUI_UNPAGE_INSTFILES
 !include textos.nsh
 
+; Con /ACTUALIZA lo abrió Visión, y la persona ya dijo que sí ahí: se ve solo la barra, y al terminar Visión se abre sola.
+Var ACTUALIZA
+
 ; La cierra solo si la persona dice que sí, igual que "Salir del todo" del reloj. Nunca la corta por la fuerza.
 !macro CERRAR
   mira:
@@ -57,8 +63,10 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "© 2026 Nico Thompson"
       SetErrorLevel 2
       Abort
     ${EndIf}
-    MessageBox MB_OKCANCEL|MB_ICONQUESTION "$(ABIERTA)" IDOK cierra
-      Abort
+    ${If} $ACTUALIZA != 1
+      MessageBox MB_OKCANCEL|MB_ICONQUESTION "$(ABIERTA)" IDOK cierra
+        Abort
+    ${EndIf}
     cierra:
     FindWindow $1 "Vision.Reloj"
     ${If} $1 P<> 0
@@ -82,6 +90,16 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "© 2026 Nico Thompson"
 Function Cerrar
   !insertmacro CERRAR
 FunctionEnd
+Function SoloInstalar
+  ${If} $ACTUALIZA == 1
+    Abort
+  ${EndIf}
+FunctionEnd
+Function .onInstSuccess
+  ${If} $ACTUALIZA == 1
+    Call Abrir
+  ${EndIf}
+FunctionEnd
 Function .onInit
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
@@ -90,7 +108,16 @@ Function .onInit
   ${EndIf}
   SetRegView 64
   SetShellVarContext all
+  StrCpy $ACTUALIZA 0
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/ACTUALIZA" $1
+  ${IfNot} ${Errors}
+    StrCpy $ACTUALIZA 1
+    SetAutoClose true
+  ${EndIf}
   ${If} ${Silent}
+  ${OrIf} $ACTUALIZA == 1
     Call Cerrar
   ${EndIf}
 FunctionEnd
@@ -129,6 +156,7 @@ Section "Visión" SEC
   ; Solo anota la respuesta: la aplica Visión la primera vez que se abre (Motor::primera_vez), en la cuenta correcta.
   ${IfNot} ${FileExists} "$INSTDIR\arranque.txt"
   ${AndIfNot} ${Silent}
+  ${AndIf} $ACTUALIZA != 1
     StrCpy $2 "no"
     MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(ARRANQUE)" IDNO sin
       StrCpy $2 "si"
